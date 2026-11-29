@@ -1,0 +1,251 @@
+# Chat Platform Build Plan
+
+Build a client-to-admin chat platform: a React client app and React admin app talking to a NestJS API, with self-hosted Chatwoot as the chat engine, deployed on a Hetzner server with Terraform and Ansible. You build and prove the WHOLE system on your laptop first (Phase 0) - the server phases afterwards only reproduce what already works. Work ; through the phases in order; each ends with a "done when" check that tells you it worked before you move on. Phases 4-6 are the detailed requirements for the code you write during Phase 0, so read them before you start coding.
+
+## What you are building
+Five pieces. You write three of them; the other two are installed, not coded.
+| Piece | Tech | You code it? | What it does |
+| --- | --- | --- | --- |
+| Client app | React | Yes | Where ~4,000 clients log in; shows the chat widget to clients whose account has chatEnabled on |
+| Admin app | React | Yes | Where the 3 support agents log in; shows the Chatwoot agent inbox inside an iframe |
+| API | NestJS (Node) | Yes | Login/auth, computes the chat identity hash (HMAC), mints agent SSO links, receives Chatwoot webhooks, archives files |
+| Chatwoot | Docker image | No - configure only | The chat engine: conversations, agents, file uploads. Self-hosted, free Community Edition |
+| Server | Hetzner + Terraform + Ansible | No - configure only | Infra code only. One Ubuntu VM running Chatwoot, nginx and the API, created and configured from code |
+
+How a message flows: client logs into the client app -> the widget connects to Chatwoot with an identity hash the API computed -> the agent answers from the inbox embedded in the admin app. Files go through the same path and are scanned by antivirus on the server. Suggested repository layout (one git repo, four folders): infra/ (Terraform + Ansible), api/ (NestJS), client/ (React), admin/ (React).
+
+## Before you start
+Install on your laptop: Node.js 20+, Docker Desktop (with Compose), git, Terraform, Ansible, and the NestJS CLI ( `npm i -g @nestjs/cli` ). Accounts and access you need from the project owner:
+- A Hetzner Cloud account and an API token for itn
+- Two domains or subdomains pointed at the server later: one for Chatwoot (e.g.
+chat.example.com ), one for the apps/API
+- The two office/VPN IP addresses that are allowed to open the admin dashboard
+- An SMTP account for outgoing mail (password resets, notification emails)
+
+Spend half a day reading before coding - it pays off: Chatwoot's self-hosted guide and identity validation, Terraform's hcloud provider tutorial, and any Ansible getting-started guide. One decision to confirm with the project owner before Phase 1: Hetzner's data centers are in Germany, Finland and the US - if compliance requires another country (earlier planning assumed Switzerland), the hosting choice must be settled first. Everything else in this plan stays the same either way.
+
+## Phase 0: build the whole system on your laptop with Docker Compose
+Everything runs on localhost - no server to pay for, no TLS certificates, instant feedback when something breaks. Docker Compose is the tool that starts several containers together from one YAML file; the same approach later runs on the real server, so nothing you do here is throwaway. Expect to spend most of the project's time in this phase - that is the point.
+
+### Step 1 - start Chatwoot. Copy proto-docker-compose.yaml (reference files) to the repo
+root. It defines four containers: rails (the Chatwoot web app), sidekiq (its background worker - sends emails, processes jobs), postgres (the database) and redis (queue + cache). Run:
+1. docker compose run --rm rails bundle exec rails db:chatwoot_prepare - creates the database tables (one-time)
+2. docker compose up -d - starts everything in the background
+3. Open http://localhost:3000 and sign up. This account is just your local test owner
+(the real one is created fresh on the server in Phase 3.)
+
+If this fails, docker compose logs -f rails tells you why. Most common causes: the database was not prepared (rerun the prepare command), port 3000 is already taken by another app (stop it, or change the left side of the port mapping), or Docker Desktop has too little memory - on Mac/Windows give it at least 4 GB (Settings -> Resources) or Chatwoot will not boot.
+
+### Step 2 - create the inbox and copy its two keys. 
+In Chatwoot go to Inboxes -> Add Inbox -> Website (an "inbox" is a channel clients write into; you need exactly one). From its Configuration tab copy:
+
+- the website token - a public identifier that tells the widget which inbox to talk to; it is not a secret
+- the HMAC key - a secret. Your API will use it to sign each user's id; Chatwoot recomputes the signature with its own copy of the key, so a matching hash proves YOUR backend vouched for that user and nobody can chat as someone else. This key never leaves the backend.
+
+### Step 3 - build the NestJS API. 
+The biggest step: it implements the whole Phase 4 specification, so keep Phase 4 open beside you and commit after every green sub-step.
+1. Scaffold + config: nest new api , install the Phase 4 libraries. Create api/.env : PORT=3001 , DATABASE_URL=postgresql://chatwoot:localdev@localhost:5432/api_dev , CHATWOOT_URL=http://localhost:3000 , CHATWOOT_HMAC_KEY= (from step 2), JWT_SECRET= (generate: openssl rand -hex 32 ). Wire ConfigModule with Joi validation NOW - 20 minutes of work that turns every future missing-variable bug into a clear startup error.
+2. Database: create a second database inside the already-running Postgres container: docker compose exec postgres psql -U chatwoot -c "CREATE DATABASE api_dev" . Then npx prisma init , write the two models from Phase 4, npx prisma migrate dev --name init . Write prisma/seed.ts creating three test users you will log in as constantly: client1@test.local (chatEnabled true), client2@test.local (false), admin@test.local (role admin) - password test1234 for all, bcrypt-hashed.
+3. Auth module: POST /auth/login (bcrypt compare, set the JWT cookie), POST /auth/logout (clear it), AuthGuard + AdminGuard . Prove it with curl before React exists: curl -i -X POST localhost:3001/auth/login -H "Content-Type: application/json" -d '{"email":"client1@test.local","password":"test1234"}' - the response must carry a Set-Cookie header.
+4. GET /me : profile plus, when chatEnabled is true, chatwootIdentifier and chatwootHash (a 64-character hex string). Test both seed clients: client1 gets a hash, client2 gets none - that difference IS the chat access control.
+5. The remaining Phase 4 endpoints (SSO, agent creation, webhook, archive) are built when steps 5-6 below need them - never build ahead of what you can test.
+6. Containerize: multi-stage Dockerfile , then an api: service in the compose file ( build: ./api , port 3001, env_file , depends_on: postgres ). From here one docker compose up -d starts Chatwoot and the API together.
+
+### Step 4 - build the client app. 
+A React app (Vite) with a login page. After login it calls GET /me ; if the response has chatwootHash , it renders the ChatwootWidget component from SETUP-GUIDE.md section 3, which loads the widget script from http://localhost:3000 and calls setUser(id, { name, email, identifier_hash }) . The flow to understand: login -> API computes the hash -> widget presents it -> Chatwoot verifies it. Two pitfalls to expect here. Addresses: your browser reaches everything via localhost ( :3000 Chatwoot, :3001 API, :5173 client app); service names like rails or api only work between containers. CORS: the browser blocks the client app's calls to the API until you allow its origin in NestJS - app.enableCors({ origin: 'http://localhost:5173', credentials: true }) in main.ts . And test like a real conversation: client app in a normal window, agent dashboard in an incognito window, side by side.
+
+### Step 5 - build the admin app. 
+First the Chatwoot side: open http://localhost:3000/super_admin (same owner login), create a Platform App, copy its token into api/.env as CHATWOOT_PLATFORM_TOKEN . Then the API side: implement POST /admin/agents and call it once for your admin@test.local user - it creates the Chatwoot agent and stores chatwootUserId ; then GET /admin/chat-sso . Prove the SSO works before building any UI: curl the endpoint with the admin cookie, paste the returned URL into a browser - you must land inside the Chatwoot agent inbox without a login screen. Only then build the admin React app's /chat page (Phase 6 spec): fetch the endpoint, render the iframe. Also build the /users page with the chatEnabled toggle - flip client2 to true and watch the widget appear for them.
+
+### Step 6 - wire the webhook, local email, and the archiver.
+1. Local email first: add a mailpit service to the compose file (image axllent/mailpit , SMTP on 1025, web UI on 8025) and point both Chatwoot's SMTP settings and the API's mailer at it. Every email the system sends now appears at http://localhost:8025 instead of going anywhere real - you can test notification emails safely.
+2. Webhook: in Chatwoot, Settings -> Integrations -> Webhooks -> add http://api:3001/webhooks/chatwoot for message_created . Use the service name api , not localhost - Chatwoot calls from inside the compose network. In the handler, start by just logging the full payload for a few test messages to learn its shape, then implement the rules: ignore client messages and private notes; for an agent message, check the contact's availability via the Chatwoot API; offline -> send  the notification email (no message content), at most one per conversation per 15 minutes. Test: close the client browser window, write as the agent, see the email in Mailpit; write twice more, confirm no second email.
+3. Archiver: implement GET /chat/files and POST /chat/archive-file with the file_moves insert and the private-note write-back, serve dashboard-app.html from the admin app, register it under Settings -> Integrations -> Dashboard Apps. Test end to end: client sends a PDF, agent opens the File Archiver tab in the conversation, picks a destination, clicks Move - the file lands in the archive folder, file_moves has the row, the private note appears in the thread.
+
+## How to work through Phase 0
+A realistic pace - roughly a week and a half, not two days:
+
+| Days | Work |
+| --- | --- |
+| 1 | Steps 1-2, read SETUP-GUIDE.md top to bottom, click around the Chatwoot dashboard to learn its vocabulary (inbox, contact, conversation, agent) |
+| 2-3 | Step 3: API skeleton, login, /me with the HMAC hash - test with curl before touching React |
+| 4 | Step 4: client app + widget; get the verified-contact checkmark |
+| 5 | Step 5: admin app + SSO iframe |
+| 6-7 | Step 6: webhook + archiver; then the done-when checklist |
+
+Working habits that will save you days:
+- Test every endpoint with curl or Postman before wiring React to it. When something breaks you then know which half is broken.
+- Commit after every green step with a message naming it ( phase0: /me returns hmac hash ). If a later change breaks things, git diff shows exactly what moved.
+- Keep docs/notes.md and write down every problem and its fix - this becomes the team runbook and most Phase 3 problems are Phase 0 problems repeated.
+- Commit an env.example per app listing every variable it needs ( CHATWOOT_URL , CHATWOOT_HMAC_KEY , CHATWOOT_PLATFORM_TOKEN , webhook secret...) with placeholder values; real .env files stay gitignored.
+- Restart after editing .env - Node reads environment variables only at startup; a stale process is the classic "but I fixed it already" trap.
+
+Debugging the identity hash (the most common Phase 0 blocker): the widget loads but the contact shows an "unverified" warning or setUser is rejected. Check, in order: the HMAC key in api/.env is exactly the one from THIS inbox's Configuration tab; the API and the widget use the same identifier string ( String(user.id) - 42 and "42" hash differently); the API was restarted after the key changed. When stuck longer than an hour: Chatwoot docs, their GitHub discussions, or paste the failing snippet plus SETUP- GUIDE.md into an AI assistant - all three are faster than staring.
+
+Done when, all on localhost: client1 chats and shows as verified (no warning icon); client2 sees no widget until the admin toggle flips; a request with a wrong hash is refused; the agent answers from the iframe inside the admin app; the offline-notification email shows up in Mailpit exactly once; the archive button files a PDF with the file_moves row and private note; and docker compose up -d from a clean checkout brings the entire stack up. Only then move to Phase 1 - from here on you are reproducing a working system, not debugging an unknown one.
+
+## Phase 1: create the Hetzner server with Terraform
+What Terraform is: you declare in .tf files what should exist (one server, one firewall, one volume), and Terraform compares that with what actually exists at Hetzner and creates/changes only the difference. terraform plan shows the difference without touching anything; terraform apply makes it real. That means the server can be destroyed and recreated identically at any time.
+
+Files in infra/terraform/ : main.tf (the resources), variables.tf (inputs like the token), outputs.tf (values to print, like the IP), terraform.tfvars (the actual token value - gitignored). Also gitignore terraform.tfstate - Terraform's record of what it created; it can contain secrets.
+
+1. Declare the provider hetznercloud/hcloud and a variable hcloud_token (type string, sensitive = true ). Put the real token only in terraform.tfvars .
+2. Declare an hcloud_ssh_key resource with your public key ( ~/.ssh/id_ed25519.pub ) - this is how you will log in; Hetzner never emails a password.
+3. Declare the server: hcloud_server , type cx32 or cpx31 (8 GB RAM / 4 vCPU - sized for Chatwoot + API + antivirus), image ubuntu-24.04 , your SSH key attached, location close to your users (e.g. nbg1 or fsn1 ).
+4. Declare an hcloud_firewall attached to the server: allow inbound TCP 22, 80, 443 from anywhere; everything else inbound is blocked by default. (The WireGuard port is added in Phase 7.)
+5. Declare an hcloud_volume (60 GB, ext4) attached to the server - the database and uploaded files will live on it, so a server rebuild never loses data.
+6. Add output "server_ip" with the server's IPv4. Run terraform init (downloads the provider), terraform plan (READ the output - it lists exactly what will be created), terraform apply , type yes .
+7. At your DNS provider, create A records for both domains pointing at that IP. Check with ping chat.example.com - DNS can take minutes to propagate
+
+Done when: ssh root@<server-ip> works with your key, and terraform plan shows no pending changes. Rule for the whole project: any server change that Terraform manages is made by editing the .tf files and re-applying - never by clicking in the Hetzner console.
+
+## Phase 2: provision the server with Ansible
+What Ansible is: it connects to the server over plain SSH (nothing to install on the server) and runs YAML "playbooks" - lists of tasks like "this package is installed", "this file has this content". Tasks describe the desired END STATE, not commands, which is why running a playbook twice changes nothing the second  time (this property is called idempotence, and it is your main correctness check).
+
+Layout in infra/ansible/ : an inventory file listing the server ( chat ansible_host= <server-ip> ansible_user=root ), site.yml (the playbook that includes the roles in order), and a roles/ folder with one role per concern. Secrets go in an encrypted file: ansible-vault create group_vars/all/vault.yml - it is safe to commit because it is encrypted; the passphrase lives in your password manager.
+
+Roles, in the order they run:
+1. base: apt upgrade , create a deploy user with sudo, copy your SSH key to it, then harden SSH ( PasswordAuthentication no , PermitRootLogin prohibit-password ), enable ufw allowing 22/80/443 (mirror of the Terraform firewall - defense in both layers), install fail2ban (bans IPs that brute-force SSH).
+2. docker: install Docker Engine and the Compose plugin from Docker's own apt repository (the Ubuntu one is outdated), add deploy to the docker group.
+3. storage: format (first time only) and mount the Hetzner volume at /mnt/data , then bind-mount or symlink the Docker volume directories onto it so Postgres data and uploaded files live on the persistent volume.
+4. nginx: install nginx, template out nginx-chatwoot.conf with real values (both domains, the 2 admin IPs, the API server's IP) as Ansible variables, enable the site, run ; certbot --nginx for both domains, verify auto-renewal with certbot renew --dry- run .
+5. chatwoot: create /opt/chatwoot , template docker-compose.yaml and .env (secrets pulled from Vault), but do not start it yet - that is Phase 3, done once, by hand, because of the one-time first-account step.
+6. api: create /opt/api with the API's compose file and .env from Vault; a simple deploy is git pull + docker compose up -d --build triggered by a small deploy playbook.
+7. clamav and backup: written in Phase 7; create the empty roles now so site.yml already lists them.
+
+Run it with ansible-playbook -i inventory site.yml . Running it twice must change nothing the second time - that is how you know it is written correctly.
+Done when: the playbook runs clean twice in a row, https://chat.example.com answers (502 error is fine - Chatwoot is not up yet), and SSH password login is refused.
+
+## Phase 3: deploy Chatwoot and create the inbox
+Follow SETUP-GUIDE.md section 1 on the server:
+1. In /opt/chatwoot , check .env : FRONTEND_URL=https://chat.example.com (must be the HTTPS URL - the widget script and all links are built from it), SECRET_KEY_BASE generated with openssl rand -hex 64 (Rails encrypts sessions with it - a restore without it cannot read its own data), real database and Redis passwords, SMTP settings. Set ENABLE_ACCOUNT_SIGNUP=true for the first boot only.
+2. docker compose run --rm rails bundle exec rails db:chatwoot_prepare (creates/migrates the database schema), then docker compose up -d . Watch startup with docker compose logs -f rails until it listens on 3000.
+3. Open https://chat.example.com , sign up - this first account is the owner and will belong to the compliance officer. Immediately set ENABLE_ACCOUNT_SIGNUP=false in .env and run docker compose up -d again: from now on, nobody can self-register; agents are created only via the API (Phase 4's POST /admin/agents ).
+4. Create the Website inbox exactly as in Phase 0 step 2, now with the client app's real domain. Copy the production website token and HMAC key into the API's production .env (via Ansible Vault - never commit them).
+5. Inbox settings: auto-assignment OFF (the 3 agents pick conversations from the Unassigned tab themselves), "allow messages after a conversation is resolved" ON (a resolved thread stays closed; the client's next message opens a new one - resolved threads are stable records for compliance).
+6. Go to https://chat.example.com/super_admin (separate login, same owner credentials), create a Platform App, copy its access token into the API's production secrets. This token can create users and mint login links for anyone - treat it like a root password.
+7. Register the production webhook (Settings -> Integrations -> Webhooks): https://api.example.com/webhooks/chatwoot , event message_created .
+
+Done when: owner can log in over HTTPS, the inbox exists, and all three tokens (website token, HMAC key, platform token) are stored in the API's secret store - never in git or in React code.
+
+## Phase 4: build the NestJS API
+Project setup. nest new api (TypeScript). Add: @nestjs/config (env handling), @nestjs/jwt + bcrypt (auth), class-validator + class-transformer (input validation), and Prisma with Postgres as the ORM (easiest to learn; TypeORM is fine if you know it). The API gets its own database - add a second database to the compose Postgres, never share Chatwoot's.
+
+Database schema (Prisma models):
+
+| Table | Columns |
+|-------|---------|
+| users | id , email (unique), passwordHash (bcrypt, never the plain password), name , role ( client or admin ), chatEnabled (boolean, default false), chatwootUserId (nullable - only admins get one), createdAt |
+| file_moves | id , attachmentId , conversationId , contactIdentifier , destination , movedByAdminId , movedAt - the audit trail of every archived file; unique on attachmentId + destination to prevent double-moves |
+
+Module structure - one NestJS module per concern, each with controller + service + DTOs:
+- auth : login/logout, issues a JWT in an httpOnly, Secure, SameSite cookie (not localStorage - JS-readable tokens are XSS bait). Two guards: AuthGuard (any logged-in user) and AdminGuard (role = admin). Hash passwords with bcrypt, cost 12.
+- users : profile ( GET /me ), plus PATCH /admin/users/:id/chat-enabled (AdminGuard) - the switch that turns chat on for a special case.
+- chat : the HMAC computation and the admin SSO endpoints.
+- webhooks : the Chatwoot receiver.
+- archive : the file-archiver endpoints + file_moves writes.
+
+Cross-cutting requirements: global ValidationPipe ( whitelist: true ) so every request body is validated against its DTO and unknown fields are stripped; a global exception filter returning clean JSON errors (never stack traces); config read only through ConfigService , validated at startup (Joi schema) so a missing env var crashes immediately with a clear message instead of failing at 2 AM; request logging with a request id. Write unit tests for the HMAC function, the webhook filter and the guards; one e2e test for login -> /me . A multi-stage Dockerfile (build stage, then node:20-alpine runtime).
+
+Endpoints the API must provide:
+
+| Endpoint | Auth | What it does |
+|----------|------|-------------|
+| POST /auth/login (or your existing auth) | public | Normal platform login, sets the session/JWT |
+| GET /me | client session | Returns the user profile; when chatEnabled is true, also chatwootIdentifier (user id as string) and chatwootHash = HMAC-SHA256 of it with the inbox HMAC key. When the flag is off, no hash - this is the real gate |
+| GET /admin/chat-sso | admin session | Calls Chatwoot's Platform API to mint a one-time login URL for that admin's Chatwoot agent; returns { url } . Never log these URLs |
+| POST /admin/agents | admin session (owner) | Creates a Chatwoot user via the Platform API and adds it as agent; stores the returned chatwootUserId on the admin record |
+| POST /webhooks/chatwoot | webhook secret | Receives message_created . If sender is an agent and not a private note: check the contact's availability via the Chatwoot API; offline -> email "you have a new message - log in" (no message content), at most one email per conversation per 15 minutes |
+| GET /chat/files , POST /chat/archive-file | admin session | The file-archiver endpoints - port dashboard-app-server.js from Express to a NestJS controller. Records every move in a file_moves table (who, what, where, when) and posts a private note back into the conversation |
+
+Rules: all Chatwoot tokens live in environment variables loaded through NestJS ConfigService ; validate every webhook payload; the archive endpoint only fetches URLs that start with your own Chatwoot host.
+
+Done when: unit tests cover the HMAC function and the webhook filter, and each endpoint answers correctly with curl against the deployed Chatwoot.
+
+## Phase 5: client React app - the chat widget
+Requirements:
+- Project setup. npm create vite@latest client -- --template react-ts . Add react- router-dom for routing and @tanstack/react-query for server state (it handles loading/error/caching so you do not hand-roll them). Keep dependencies minimal - no Redux, no UI framework unless the team already uses one.
+- Folder structure: src/api/ (one fetch wrapper + typed functions per endpoint), src/pages/ (one file per route), src/components/ (shared pieces, including ChatwootWidget ), src/auth/ (the auth context + route guard).
+- The API client: one wrapper around fetch that always sends credentials: 'include' (the auth cookie), prefixes import.meta.env.VITE_API_URL , parses JSON errors, and on a 401 redirects to /login . Every component talks to the API only through it.
+- Auth flow: /login page posts email + password to POST /auth/login ; the API sets the httpOnly cookie, the browser stores it automatically - the React code never sees or stores a token. An AuthProvider loads GET /me on startup: while loading show a spinner, on 401 redirect to login, on success provide user to the app. A `<ProtectedRoute>` wrapper guards every route except /login . Logout button: POST /auth/logout , call window.$chatwoot?.reset() , clear the query cache, redirect to login.
+- Pages: /login , and the platform's own pages (whatever the business app is - this plan only fixes the chat-related requirements). The chat widget is not a page: it is mounted once in the authenticated layout.
+- Chat requirements (unchanged from the original plan):
+    1. `{user?.chatEnabled && <ChatwootWidget user={user} />}` - rendered only inside the authenticated layout, only with the flag on.
+    2. On `chatwoot:ready` call `setUser(identifier, { name, email, identifier_hash})` with values from `GET /me` - the hash is never computed in the browser.
+    3. `window.$chatwoot.reset()` on logout.
+    4. Config via env vars: `VITE_API_URL`, `VITE_CHATWOOT_URL`,`VITE_CHATWOOT_WEBSITE_TOKEN` (the token is public - fine in the bundle).
+- Build: `npm run build` produces static files; nginx serves them (add a location block, or host them anywhere static). Vite env vars are baked in at build time - a different API URL means a rebuild, so build per environment.
+
+Done when: a chatEnabled user sees the widget and chats as a verified contact; a user without the flag sees no widget AND gets no hash from /me (check the network tab); after logout the widget state is cleared.
+
+## Phase 6: admin React app - the embedded agent inbox
+Requirements:
+
+Project setup: a second Vite React TS app in admin/ , built with the SAME patterns as the client app - same fetch wrapper, same AuthProvider + <ProtectedRoute> , same folder structure. Copy them over; consistency matters more than cleverness. Admins log in through the same POST /auth/login ; the API's AdminGuard rejects non-admin roles on every admin endpoint, and the app redirects non-admins away after GET /me .
+
+Pages:
+- /login - same as the client app.
+- /users - a table of clients (name, email, chat on/off) with a toggle that calls PATCH
+- /admin/users/:id/chat-enabled . This is how a "special case" gets chat: flip the toggle, done. Confirm before turning OFF (the client silently loses the widget).
+- /chat - the embedded agent inbox (below).
+- First-run: an owner-only action/script that calls POST /admin/agents once per admin, creating their Chatwoot agent and storing chatwootUserId 
+
+The embedded inbox ( /chat ):
+1. On mount, fetch GET /admin/chat-sso and load the returned one-time URL in an `<iframe style="width:100%;height:100vh;border:0" allow="camera;microphone">` . The agent lands in the Chatwoot inbox already authenticated - there is never a Chatwoot login screen.
+2. Fetch a fresh URL on every visit; never cache, store or log it - each link is a credential.
+3. nginx must allow framing from the admin domain ( frame-ancestors in nginx- chatwoot.conf - set the real domain), and the agent's browser must be on one of the 2 allowed IPs, or the iframe shows a 403.
+4. Show a spinner while the SSO URL loads and a clear error ("chat unavailable - are you on the office network?") when the fetch fails - that message saves a support call per week.
+
+The file-archiver panel: serve dashboard-app.html from the admin domain, register its URL in Chatwoot under Settings -> Integrations -> Dashboard Apps. It appears as a tab inside each conversation: the client's files, a destination dropdown, a Move button calling the Phase 4 archive endpoints.
+
+Browser testing: verify the iframe in Chrome, Firefox AND Safari early - Safari's cookie blocking is the known risk. Mitigations if it breaks: admin app and Chatwoot on the same parent domain; fallback is opening the SSO link in a new tab.
+
+Done when: an agent logs into the admin app once and answers client chats from the embedded inbox, and the Archive button files a test PDF into the archive with a row in file_moves and a private note in the conversation.
+
+## Phase 7: hardening, antivirus and backups
+All as Ansible roles, so the setup is reproducible:
+1. Verify the nginx lockdown. The config already splits traffic three ways; now prove it: from an office IP, `https://chat.example.com/app` opens; from your phone on mobile data it returns 403; `curl https://chat.example.com/platform/api/v1/users` from your laptop returns 403 but the same call from the API server works. The widget paths stay public (clients' browsers need them) - protected instead by the origin check and the 10 req/s per-IP rate limit.
+2. Strict identity. Inbox -> Configuration -> turn ON "Require identity validation for all conversations". From now on a conversation attempt without a valid HMAC token is rejected outright - anonymous spam is not even created. Order matters: only flip this AFTER Phase 5's done-check passed, because with a broken hash endpoint it silently blocks ALL chat.
+3. ClamAV (Ansible role): install `clamav-daemon` and `clamav-freshclam`. `freshclam` updates virus signatures several times a day - a scanner with stale signatures is theater. Configure `clamonacc` (on-access scanning) to watch the Chatwoot storage directory on `/mnt/data`, with `--move=/var/quarantine` (a directory OUTSIDE the watched path, or it rescans its own quarantine). Add a `VirusEvent` script: it receives the infected file's path, maps the filename (= Active Storage blob key) to its conversation with one SQL join, and posts a private note via the API: "attachment quarantined - do not ask the client to re-send". Budget note: `clamd` holds ~1.5 GB RAM - already accounted for in the 8 GB server.
+4. Backups (Ansible role): set up a WireGuard tunnel between server and office NAS (WireGuard = a lightweight VPN, ~20 lines of config each side; the NAS is never exposed to the internet). Nightly systemd timer: `pg_dump` the database, then restic backup of the dump + the storage directory + `/opt/chatwoot/.env`. restic encrypts on the server before anything leaves it, deduplicates (nightly backups stay small), and prunes by policy, e.g. `restic forget --keep-daily 14 --keep-weekly 8 --keep-monthly 12` - adjust to the compliance retention decision. Prefer the NAS pulling over the server pushing: then a compromised server holds no credentials to destroy the backups. Store the restic passphrase on paper/password manager - encrypted backups with a lost key equal no backups. Do one full restore test on your laptop and write the steps into the repo README.
+5. Updates habit: a recurring calendar entry - monthly `docker compose pull`, `railsdb:chatwoot_prepare`, `docker compose up -d`, plus apt upgrade via the Ansible base role. Unpatched self-hosted servers are the most common real-world breach, not clever attacks.
+
+Done when: the dashboard 403s from a phone on mobile data but opens from an office IP; an EICAR test file uploaded through the widget gets quarantined and the private note appears; and a restore of last night's backup on your laptop boots with the conversations intact.
+
+## Phase 8: final test checklist before go-live
+Run through every line; each one must pass.
+- Client with `chatEnabled` chats from the client app; contact shows as verified in
+Chatwoot
+- Client without the flag: no widget, and `/me` returns no hash
+- Anonymous conversation attempt (curl with the website token, no hash) is rejected
+- Second client cannot impersonate the first (wrong hash is refused)
+- Agent answers from the admin app iframe; a second agent can continue the same conversation
+- Resolving a conversation + a new client message creates a NEW conversation
+- Agent-initiated message to an offline client triggers exactly one notification email, without message content
+- File sent by client: arrives, scanned, Archive button files it, `file_moves` row + private note exist
+- Dashboard unreachable from a non-allowed IP (403); reachable from both admin IPs
+- SSO iframe works in Chrome, Firefox AND Safari
+- Backup restored successfully on another machine within the last month
+- `terraform plan` clean, Ansible playbook idempotent, no secret anywhere in git history
+- Logout on a shared browser leaves no chat state behind
+
+## Rules that must never be broken
+1. The HMAC key, the Platform API token and database passwords exist only on servers -never in React code, never in git, never in logs.
+2. The HMAC hash is computed by the API, only for logged-in users with `chatEnabled` on.
+3. SSO URLs are one-time credentials: fetched fresh, never logged, never cached.
+4. Notification emails never contain message content.
+5. Infrastructure changes go through Terraform/Ansible, not manual clicks or SSH edits.
+6. Nothing from a Chatwoot webhook is trusted blindly - validate, and fetch files only from your own Chatwoot host.
+7. Conversations are never deleted by agents - resolve instead; retention is the compliance officer's decision.
+
+## Reference files
+All provided in the project chat and to be committed into the repo:
+| File | Goes to |
+| --- | --- |
+| SETUP-GUIDE.md | Repo root - the detailed how-to behind Phases 3, 5 and 6, with working code snippets |
+| docker-compose.yaml + env.example | `/opt/chatwoot` on the server (via Ansible) |
+| nginx-chatwoot.conf | nginx sites config (via Ansible); replace domains and IPs |
+| dashboard-app.html + dashboard-app-server.js | Admin app + port into the NestJS archive module |
+| `proto-docker-compose.yaml` | Phase 0 local prototype only |
+
+Companion document: Client-Admin Chat: Decisions & Plan - the why behind every choice here; read it before changing anything architectural. Estimated effort for this whole plan: roughly 2-3 weeks for someone new to these tools, faster with AI pair-programming; Phases 0-3 are the critical path.
