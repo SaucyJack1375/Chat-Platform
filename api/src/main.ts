@@ -6,7 +6,10 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableCors({
-    origin: app.get(ConfigService).getOrThrow<string>('CLIENT_ORIGIN'),
+    origin: [
+      app.get(ConfigService).getOrThrow<string>('CLIENT_ORIGIN'),
+      app.get(ConfigService).getOrThrow<string>('ADMIN_ORIGIN'),
+    ],
     credentials: true,
   });
   app.use(cookieParser());
