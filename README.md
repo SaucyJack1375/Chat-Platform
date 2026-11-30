@@ -38,7 +38,7 @@ Then prepare the Chatwoot database and start its services:
 
 ```powershell
 docker compose run --rm rails bundle exec rails db:chatwoot_prepare
-docker compose up -d rails sidekiq
+docker compose up -d rails sidekiq chatwoot-proxy
 docker compose ps
 ```
 
@@ -66,6 +66,17 @@ See [API instructions](api/README.md#run-in-docker) for details.
 The React client runs at http://localhost:5173 with login and a protected
 `/me` page. See [client setup](client/README.md) for environment configuration,
 startup commands and the two seeded-client test flows.
+
+## Admin app
+
+The admin portal runs at http://localhost:5174 with `/login`, `/chat` and
+`/users`. See [admin setup](admin/README.md) for startup, owner-only provisioning,
+inbox assignment and browser limitations.
+
+Compose includes a local nginx proxy on port 3000 in front of Chatwoot.
+It allows dashboard framing specifically from the local admin origin while
+leaving Website widget paths unchanged. It does **not** implement production
+HTTPS or the office-IP restrictions yet.
 
 ## Notes
 

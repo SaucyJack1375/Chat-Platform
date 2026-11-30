@@ -54,7 +54,8 @@ export class PlatformService {
       );
     }
     try {
-      return await response.json();
+      const body: unknown = JSON.parse(await response.text());
+      return body;
     } catch (error: unknown) {
       if (error instanceof SyntaxError) {
         throw new BadGatewayException('Chatwoot returned an invalid response');

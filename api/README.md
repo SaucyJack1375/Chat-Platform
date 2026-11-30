@@ -1,8 +1,8 @@
 # NestJS API
 
 This NestJS API includes login, logout, authorization guards and a protected
-profile endpoint with signed Chatwoot identities. Agent SSO, webhooks and
-archiving are deferred until the later Phase 0 steps that exercise them.
+profile endpoint with signed Chatwoot identities, admin agent provisioning,
+SSO and client chat-access management. Webhooks and archiving are deferred.
 
 ## Run locally
 
@@ -18,7 +18,8 @@ Stop the server with Ctrl+C. `npm ci` installs the versions recorded in
 
 The API reads and validates configuration from its `.env` on startup.
 `CLIENT_ORIGIN` defaults to `http://localhost:5173` and is the exact browser
-origin allowed for credentialed CORS from the client app.
+origin allowed for credentialed CORS from the client app. `ADMIN_ORIGIN`
+defaults to `http://localhost:5174`; both origins are explicitly allowed.
 Use `.env.example` as a template, replace its placeholders, and generate a
 unique random JWT secret of at least 32 characters. Set `NODE_ENV=production`
 when using HTTPS in production; this makes the session cookie `Secure`.
@@ -63,6 +64,84 @@ The profile reads current database settings on every request. Already-issued
 identity signatures are not revoked by toggling the flag. Strict identity
 validation must also be enabled in Chatwoot at the plan's later validation
 step; hiding the widget or omitting a hash alone does not block anonymous chat.
+
+## Admin provisioning and SSO
+
+Add these backend-only settings to `.env`:
+
+```dotenv
+ADMIN_ORIGIN=http://localhost:5174
+ADMIN_OWNER_EMAIL=admin@test.local
+CHATWOOT_ACCOUNT_ID=2
+CHATWOOT_PLATFORM_TOKEN=replace-with-your-platform-app-token
+CHATWOOT_PUBLIC_URL=http://localhost:3000
+```
+
+Use your actual account ID from `/app/accounts/<id>/settings/general`.
+`ADMIN_OWNER_EMAIL` identifies a current **NestJS admin**, not the original
+Chatwoot installation superadmin. It is an allowlist for agent provisioning,
+not a new database role. Chatwoot settings are optional while only using the
+client app; unconfigured admin chat calls fail explicitly.
+
+Create a Platform App at Chatwoot `/super_admin`, then copy its Access Token
+privately. A profile API token and the Website token are not interchangeable
+with it. For an existing UI-created account, the installation owner must grant
+permission in the Chatwoot Rails console:
+
+```sh
+docker compose exec rails bundle exec rails console
+```
+
+```ruby
+PlatformApp.pluck(:id, :name)
+# Replace both IDs with the values from your own installation.
+PlatformAppPermissible.find_or_create_by!(
+  platform_app: PlatformApp.find(1),
+  permissible: Account.find(2)
+)
+exit
+```
+
+Recreate the API after changing `.env`:
+
+```sh
+docker compose up -d --build --wait api
+```
+
+From the repository root in PowerShell, provision the owner's agent:
+
+```powershell
+.\api\scripts\provision-agent.ps1
+# Or provision another existing NestJS admin by local database ID:
+.\api\scripts\provision-agent.ps1 -UserId 4
+```
+
+The script prompts for the NestJS owner's credentials, keeps the cookie in
+memory and logs out afterward. On Ubuntu use `pwsh -File
+api/scripts/provision-agent.ps1`, or POST the same JSON using a credentialed
+API client. Never put tokens or SSO URLs in shell logs.
+
+Provisioning only accepts existing local admins. It creates a remote user with
+a random password, saves its remote ID, then adds agent membership. Retry the
+same request after a partial membership failure; the stored ID avoids creating
+another remote user. An existing Chatwoot user with the same email requires
+explicit Platform App permission to that user too; the API does not silently
+take ownership. Use distinct agent emails from the installation superadmin.
+The Chatwoot owner then adds the agent under the Website inbox's
+**Collaborators** tab.
+
+| Endpoint | Access | Payload/result |
+| --- | --- | --- |
+| `POST /admin/agents` | Configured owner, admin role | `{ "userId": 3 }` -> `{ "userId": 3, "chatwootUserId": 7 }` (example IDs) |
+| `GET /admin/chat-sso` | Admin | `{ "url": "..." }`, `Cache-Control: no-store` |
+| `GET /admin/users` | Admin | Client IDs, names, emails and chat flags only |
+| `PATCH /admin/users/:id/chat-enabled` | Admin | `{ "chatEnabled": true }`; strict boolean, clients only |
+
+`CHATWOOT_URL` is the backend-reachable URL (`http://rails:3000` in Compose).
+`CHATWOOT_PUBLIC_URL` must match Chatwoot's `FRONTEND_URL`, reachable by the
+browser. Unexpected SSO origins/paths are rejected. SSO links are credentials:
+do not cache, log, paste or reuse them. Upstream failures return sanitized
+gateway errors; HTTP 401 commonly means missing Platform App permissions.
 
 ## Run in Docker
 

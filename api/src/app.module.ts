@@ -15,7 +15,9 @@ import { AdminModule } from './admin/admin.module';
         PORT: Joi.number().port().default(3001),
         CLIENT_ORIGIN: Joi.string().uri().default('http://localhost:5173'),
         ADMIN_ORIGIN: Joi.string().uri().default('http://localhost:5174'),
-        ADMIN_OWNER_EMAIL: Joi.string().email().optional(),
+        ADMIN_OWNER_EMAIL: Joi.string()
+          .email({ tlds: { allow: false } })
+          .optional(),
         CHATWOOT_PLATFORM_TOKEN: Joi.string().optional(),
         CHATWOOT_ACCOUNT_ID: Joi.number().integer().positive().optional(),
         CHATWOOT_PUBLIC_URL: Joi.string()
