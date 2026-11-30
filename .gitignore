@@ -25,3 +25,8 @@ api/generated/prisma/index.js
 api/generated/prisma/wasm.js
 api/generated/prisma/runtime/index-browser.d.ts
 api/generated/prisma/runtime/library.d.ts
+api/generated/prisma/runtime/library.d.ts
+api/generated/prisma/runtime/index-browser.d.ts
+api/generated/prisma/wasm.js
+api/generated/prisma/index.js
+api/generated/prisma/edge.js
