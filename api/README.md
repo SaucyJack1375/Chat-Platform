@@ -1,7 +1,8 @@
 # NestJS API
 
-This NestJS API includes local login, logout and authorization guards, a
-Prisma schema and local seed data. Chatwoot integration is not implemented yet.
+This NestJS API includes login, logout, authorization guards and a protected
+profile endpoint with signed Chatwoot identities. Agent SSO, webhooks and
+archiving are deferred until the later Phase 0 steps that exercise them.
 
 ## Run locally
 
@@ -31,7 +32,8 @@ npm run test:e2e -- --runInBand
 After seeding, start the API and test login from another terminal:
 
 ```powershell
-@{ email = 'client1@test.local'; password = 'test1234' } | ConvertTo-Json -Compress | curl.exe -i -c cookies.txt -X POST http://localhost:3001/auth/login -H "Content-Type: application/json" --data-binary '@-'
+@{ email = 'client1@test.local'; password = 'test1234'; trustPC = $false } | ConvertTo-Json -Compress | curl.exe -i -c cookies.txt -X POST http://localhost:3001/auth/login -H "Content-Type: application/json" --data-binary '@-'
+curl.exe -i -b cookies.txt http://localhost:3001/me
 curl.exe -i -b cookies.txt -c cookies.txt -X POST http://localhost:3001/auth/logout
 ```
 
@@ -39,9 +41,54 @@ Successful login returns a `session` cookie with `HttpOnly`, `SameSite=Lax`
 and an eight-hour expiry. Logout expires the browser cookie; it does not revoke
 copies of an already issued JWT, which remain valid until expiry. Protect
 `cookies.txt` as a credential and delete it after testing. In production use
-HTTPS and `NODE_ENV=production`. The `GET /me` endpoint comes in the next step.
+HTTPS and `NODE_ENV=production`.
 Admin routes can use `AdminGuard` on its own; it authenticates the session and
 checks the user's current database role.
+
+## Profile and Chatwoot identity
+
+`GET /me` requires the login cookie and returns `id`, `email`, `name`, `role`,
+`chatEnabled` and `createdAt`. It never returns a password hash or inbox key,
+and sends `Cache-Control: no-store`.
+
+When `chatEnabled` is true, the response also includes `chatwootIdentifier`
+(the user ID as a string) and `chatwootHash` (a 64-character hexadecimal
+HMAC-SHA256 signature of that exact string using `CHATWOOT_HMAC_KEY`). Both
+properties are omitted when chat is disabled. Login as each seeded client and
+call `/me` with that login's cookie to compare the responses.
+
+The profile reads current database settings on every request. Already-issued
+identity signatures are not revoked by toggling the flag. Strict identity
+validation must also be enabled in Chatwoot at the plan's later validation
+step; hiding the widget or omitting a hash alone does not block anonymous chat.
+
+## Next: containerizing the API
+
+No API container is configured yet. The next step is:
+
+1. Add an API `.dockerignore` excluding `.env`, `node_modules`, `dist` and
+   host-generated `generated/prisma` files. Never bake secrets into an image.
+2. Add a multi-stage Dockerfile using Node 24 LTS. In the build stage run
+   `npm ci`, `npx prisma generate`, and `npm run build`. Generate the Prisma
+   client inside Linux, rather than copying Windows binaries.
+3. Keep production dependencies, `dist`, and `generated/prisma` in the runtime
+   image and run `node dist/main.js` as a non-root user. The generated client
+   must stay alongside `dist`, since the compiled API imports it by relative
+   path. Supply the database URL only at runtime.
+4. Add an `api` service with `build: ./api`, `env_file: ./api/.env`, localhost
+   mapping `127.0.0.1:3001:3001`, and a healthy-Postgres dependency. Inside
+   Docker override `DATABASE_URL` to use `postgres:5432/api_dev`, with the same
+   database credentials, and use `http://rails:3000` for server-to-server
+   Chatwoot calls. Do not use the published host database port inside Docker.
+5. Apply committed migrations with `prisma migrate deploy` using an image
+   stage that includes the Prisma CLI; do not run `migrate dev` or seed
+   automatically at container startup. Then use `docker compose up -d --build api`
+   and repeat login and `/me` tests against localhost:3001.
+
+For local HTTP keep `NODE_ENV=development` so browsers send the cookie;
+production requires HTTPS and `NODE_ENV=production`. Keep the host-side API
+process stopped when starting a container on the same host port. Future browser
+frontends still use localhost addresses, not Docker service names.
 
 ## Local test users
 

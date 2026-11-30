@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
 import cookieParser from 'cookie-parser';
+import { createHmac } from 'node:crypto';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { UserRole } from '../generated/prisma/index.js';
@@ -11,6 +12,7 @@ import { AdminGuard } from '../src/auth/admin.guard';
 import { AuthGuard } from '../src/auth/auth.guard';
 import { AuthModule } from '../src/auth/auth.module';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { UsersModule } from '../src/users/users.module';
 
 @Controller('test')
 class TestController {
@@ -32,12 +34,14 @@ describe('Authentication (e2e)', () => {
   let role: UserRole;
   let exists: boolean;
   let passwordHash: string;
+  let chatEnabled: boolean;
 
   async function createApp(nodeEnv: string): Promise<INestApplication<App>> {
     const module = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
         AuthModule,
+        UsersModule,
       ],
       controllers: [TestController],
     })
@@ -47,18 +51,49 @@ describe('Authentication (e2e)', () => {
           if (key === 'JWT_SECRET')
             return 'a-test-secret-at-least-32-characters';
           if (key === 'NODE_ENV') return nodeEnv;
+          if (key === 'CHATWOOT_HMAC_KEY') return 'test-inbox-key';
           throw new Error(`Unexpected config key: ${key}`);
         },
       })
       .overrideProvider(PrismaService)
       .useValue({
         user: {
-          findUnique: ({ where }: { where: { email?: string; id?: number } }) =>
-            Promise.resolve(
-              exists && (where.email === 'user@test.local' || where.id === 1)
-                ? { id: 1, role, passwordHash }
-                : null,
-            ),
+          findUnique: ({
+            where,
+            select,
+          }: {
+            where: { email?: string; id?: number };
+            select: Record<string, boolean>;
+          }) => {
+            const id =
+              where.email === 'client2@test.local' || where.id === 2 ? 2 : 1;
+            if (
+              !exists ||
+              (where.email !== undefined &&
+                ![
+                  'user@test.local',
+                  'client1@test.local',
+                  'client2@test.local',
+                ].includes(where.email)) ||
+              (where.id !== undefined && ![1, 2].includes(where.id))
+            ) {
+              return Promise.resolve(null);
+            }
+            const user = {
+              id,
+              role,
+              passwordHash,
+              email: `client${id}@test.local`,
+              name: `Client ${id}`,
+              chatEnabled: id === 1 && chatEnabled,
+              createdAt: new Date('2026-01-01T00:00:00Z'),
+            };
+            return Promise.resolve(
+              Object.fromEntries(
+                Object.entries(user).filter(([field]) => select[field]),
+              ),
+            );
+          },
         },
       })
       .compile();
@@ -76,6 +111,7 @@ describe('Authentication (e2e)', () => {
   beforeEach(() => {
     role = UserRole.client;
     exists = true;
+    chatEnabled = true;
   });
 
   afterAll(async () => {
@@ -163,5 +199,57 @@ describe('Authentication (e2e)', () => {
     exists = false;
     await agent.get('/test/authenticated').expect(401);
     await agent.get('/test/admin').expect(401);
+  });
+
+  it.each([
+    ['client1@test.local', true],
+    ['client2@test.local', false],
+  ])('returns the correct /me profile for %s', async (email, enabled) => {
+    const agent = request.agent(app.getHttpServer());
+    await agent
+      .post('/auth/login')
+      .send({ email, password: 'test1234', trustPC: false })
+      .expect(200);
+    const response = await agent.get('/me').expect(200);
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.body).toEqual({
+      id: enabled ? 1 : 2,
+      email,
+      name: enabled ? 'Client 1' : 'Client 2',
+      role: 'client',
+      chatEnabled: enabled,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      ...(enabled
+        ? {
+            chatwootIdentifier: '1',
+            chatwootHash: createHmac('sha256', 'test-inbox-key')
+              .update('1')
+              .digest('hex'),
+          }
+        : {}),
+    });
+    expect(response.body).not.toHaveProperty('passwordHash');
+    expect(response.body).not.toHaveProperty('CHATWOOT_HMAC_KEY');
+    if (enabled) {
+      expect(response.body.chatwootHash).toMatch(/^[a-f0-9]{64}$/);
+      chatEnabled = false;
+      const disabled = await agent.get('/me').expect(200);
+      expect(disabled.body.chatEnabled).toBe(false);
+      expect(disabled.body).not.toHaveProperty('chatwootHash');
+      expect(disabled.body).not.toHaveProperty('chatwootIdentifier');
+    } else {
+      expect(response.body).not.toHaveProperty('chatwootHash');
+      expect(response.body).not.toHaveProperty('chatwootIdentifier');
+    }
+    exists = false;
+    await agent.get('/me').expect(401);
+  });
+
+  it('requires a valid session for /me', async () => {
+    await request(app.getHttpServer()).get('/me').expect(401);
+    await request(app.getHttpServer())
+      .get('/me')
+      .set('Cookie', 'session=invalid')
+      .expect(401);
   });
 });
