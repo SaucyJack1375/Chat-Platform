@@ -1,7 +1,7 @@
 # NestJS API
 
-This is the initial NestJS scaffold. It does not yet implement authentication,
-configuration validation, database models, or Chatwoot integration.
+This is the initial NestJS scaffold with a Prisma schema and local seed data.
+It does not yet implement authentication or Chatwoot integration.
 
 ## Run locally
 
@@ -16,15 +16,29 @@ Open http://localhost:3001. The scaffold's default response is `Hello World!`.
 Stop the server with Ctrl+C. `npm ci` installs the versions recorded in
 `package-lock.json`; you do not need a global Nest CLI.
 
-The starter currently uses port 3001 unless `PORT` is already set in the
-process environment. The existing `.env` is not loaded by the scaffold yet;
-configuration loading and validation are a later step.
+The API reads and validates configuration from its `.env` on startup.
 
 ```powershell
 npm run build
 npm test -- --runInBand
 npm run test:e2e -- --runInBand
 ```
+
+## Local test users
+
+After applying the Prisma migrations to the local `api_dev` database, run:
+
+```powershell
+npx prisma generate
+npx prisma db seed
+```
+
+The seed creates `client1@test.local` (chat enabled), `client2@test.local`
+(chat disabled), and `admin@test.local` (admin), all with password `test1234`.
+These are **local development credentials only**; never seed a production
+database. Rerunning the seed leaves existing users unchanged, including their
+passwords and chat settings. Prisma 6 may also run the configured seed during
+development migration or reset workflows.
 
 The manifest includes NestJS config and JWT, Joi, bcrypt, cookie-parser,
 class-validator, class-transformer, and Prisma 6 for the planned API. Prisma
