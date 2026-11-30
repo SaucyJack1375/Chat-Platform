@@ -62,33 +62,58 @@ identity signatures are not revoked by toggling the flag. Strict identity
 validation must also be enabled in Chatwoot at the plan's later validation
 step; hiding the widget or omitting a hash alone does not block anonymous chat.
 
-## Next: containerizing the API
+## Run in Docker
 
-No API container is configured yet. The next step is:
+From the repository root, with the root `.env` and `api/.env` configured:
 
-1. Add an API `.dockerignore` excluding `.env`, `node_modules`, `dist` and
-   host-generated `generated/prisma` files. Never bake secrets into an image.
-2. Add a multi-stage Dockerfile using Node 24 LTS. In the build stage run
-   `npm ci`, `npx prisma generate`, and `npm run build`. Generate the Prisma
-   client inside Linux, rather than copying Windows binaries.
-3. Keep production dependencies, `dist`, and `generated/prisma` in the runtime
-   image and run `node dist/main.js` as a non-root user. The generated client
-   must stay alongside `dist`, since the compiled API imports it by relative
-   path. Supply the database URL only at runtime.
-4. Add an `api` service with `build: ./api`, `env_file: ./api/.env`, localhost
-   mapping `127.0.0.1:3001:3001`, and a healthy-Postgres dependency. Inside
-   Docker override `DATABASE_URL` to use `postgres:5432/api_dev`, with the same
-   database credentials, and use `http://rails:3000` for server-to-server
-   Chatwoot calls. Do not use the published host database port inside Docker.
-5. Apply committed migrations with `prisma migrate deploy` using an image
-   stage that includes the Prisma CLI; do not run `migrate dev` or seed
-   automatically at container startup. Then use `docker compose up -d --build api`
-   and repeat login and `/me` tests against localhost:3001.
+```powershell
+docker compose up -d --build
+docker compose ps --all
+docker compose logs --tail 50 api-migrate api
+```
 
-For local HTTP keep `NODE_ENV=development` so browsers send the cookie;
-production requires HTTPS and `NODE_ENV=production`. Keep the host-side API
-process stopped when starting a container on the same host port. Future browser
-frontends still use localhost addresses, not Docker service names.
+The Docker API is at **http://localhost:3003**, leaving port 3001 available for
+the host-run API. Use port 3003 in the authentication commands above to test
+the container. Both API instances use the same local database. To choose another
+Docker host port, set `API_PORT` in the root `.env` and recreate the API.
+
+The setup runs in this order:
+
+1. The multi-stage Dockerfile installs locked dependencies, generates Prisma's
+   Linux client and compiles NestJS. The `.dockerignore` allowlist includes only
+   build inputs, excluding environment files, host dependencies, generated
+   clients, build output and editor files. No real secrets are build arguments.
+2. `api-migrate` waits for PostgreSQL, then runs the installed Prisma 6 CLI's
+   `migrate deploy`. It creates `api_dev` if missing and applies committed
+   migrations without resetting data. Successful exit (`Exited (0)`) is normal;
+   failed migrations prevent the API from starting.
+3. `api` starts the compiled server as a non-root user. Environment values
+   are injected at container creation, not copied into the image. Compose
+   overrides `DATABASE_URL` to use the root PostgreSQL password and
+   `postgres:5432/api_dev`, and `CHATWOOT_URL` to use `http://rails:3000`.
+   Your host-side API `.env` can retain its localhost URLs.
+
+The database URL assumes the root password is URL-safe (the setup generates
+hexadecimal passwords). If using a custom password with reserved URL characters,
+URL-encode it in a Compose override's database URL. Runtime environment variables
+can be read by users with Docker access; runtime injection is not a secret vault.
+
+For **local HTTP**, Compose sets `NODE_ENV=development` so browsers send the
+cookie, while still running the compiled server. For production use HTTPS and
+override it to `production`. The healthcheck expects `/me` to reject requests
+without a session (401); login tests additionally verify database access.
+
+Test users are never seeded automatically. For a fresh local API database:
+
+```powershell
+docker compose run --rm api-migrate node node_modules/ts-node/dist/bin.js prisma/seed.ts
+```
+
+After code or schema changes, create migrations in development, commit them,
+and rerun `docker compose up -d --build`. For environment-only changes, rerun
+`docker compose up -d api` (a plain restart does not reload environment files).
+To stop just the API, use `docker compose stop api`. Do not use `down -v` unless
+you intend to delete database and attachment data.
 
 ## Local test users
 

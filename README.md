@@ -1,7 +1,7 @@
 # Local Chatwoot
 
-This is Phase 0, Step 1 of the build plan: Chatwoot Community Edition, its
-Sidekiq worker, PostgreSQL with pgvector, and Redis. This configuration is
+This is the Phase 0 local stack: Chatwoot Community Edition, its Sidekiq
+worker, PostgreSQL with pgvector, Redis, and the NestJS API. This configuration is
 for local development, not a public or production deployment.
 
 ## First start
@@ -32,11 +32,13 @@ Do not regenerate the file for an existing installation: changing the
 PostgreSQL password in `.env` does not change it in the existing database
 volume, and changing `SECRET_KEY_BASE` invalidates signed sessions.
 
-Then prepare the database and start the services:
+Also copy `api/.env.example` to `api/.env` if it does not exist yet; Compose
+expects that file even when starting only Chatwoot. Leave existing files intact.
+Then prepare the Chatwoot database and start its services:
 
 ```powershell
 docker compose run --rm rails bundle exec rails db:chatwoot_prepare
-docker compose up -d
+docker compose up -d rails sidekiq
 docker compose ps
 ```
 
@@ -44,13 +46,28 @@ Open http://localhost:3000 and create your local owner account. For Step 2,
 create a Website inbox and copy its website token and HMAC key from its
 configuration. Keep the HMAC key private.
 
+## Start the API and full stack
+
+Configure `api/.env` from `api/.env.example` with the inbox HMAC key and a
+random JWT secret of at least 32 characters. Then, from the repository root:
+
+```powershell
+docker compose up -d --build
+```
+
+The API is at http://localhost:3003 (override with `API_PORT` in the root
+`.env`). Dependencies, Linux Prisma generation and compilation happen during
+the image build. A one-shot migration container applies pending API migrations
+before the API starts; test-user seeding remains an explicit local command.
+See [API instructions](api/README.md#run-in-docker) for details.
+
 ## Notes
 
 - PostgreSQL is available to programs on the host at `localhost:5433`, not
   5432, which is already in use on this machine. Inside Compose its address is
   `postgres:5432`; its user is `chatwoot` and its password is in `.env`.
-  The future API's host-side `DATABASE_URL` must use port 5433 and that
-  password. Create its `api_dev` database separately as described in the plan.
+  The host-run API's `DATABASE_URL` must use port 5433 and that password.
+  Compose overrides the container API's URL to use `postgres:5432/api_dev`.
 - Redis is only reachable by containers on the Compose network. Chatwoot and
   PostgreSQL are published only on localhost.
 - Database, Redis, and uploaded files persist in Docker named volumes.
