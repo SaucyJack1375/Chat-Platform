@@ -2,3 +2,7 @@
 .env.*
 !.env.example
 website-token.md
+/generated/prisma
+.agents
+.claude
+.windsurf

@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  client
+  admin
+}
+
+model User {
+  id             Int        @id @default(autoincrement())
+  email          String     @unique
+  passwordHash   String
+  name           String
+  role           UserRole
+  chatEnabled    Boolean    @default(false)
+  chatwootUserId Int?
+  createdAt      DateTime   @default(now())
+  fileMoves      FileMove[]
+
+  @@map("users")
+}
+
+model FileMove {
+  id                Int      @id @default(autoincrement())
+  attachmentId      Int
+  conversationId    Int
+  contactIdentifier String
+  destination       String
+  movedByAdminId    Int
+  movedAt           DateTime @default(now())
+  movedByAdmin      User     @relation(fields: [movedByAdminId], references: [id], onDelete: Restrict)
+
+  @@unique([attachmentId, destination])
+  @@map("file_moves")
+}
