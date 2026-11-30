@@ -12,6 +12,7 @@ import { UsersModule } from './users/users.module';
       isGlobal: true,
       validationSchema: Joi.object({
         PORT: Joi.number().port().default(3001),
+        CLIENT_ORIGIN: Joi.string().uri().default('http://localhost:5173'),
         NODE_ENV: Joi.string()
           .valid('development', 'test', 'production')
           .default('development'),

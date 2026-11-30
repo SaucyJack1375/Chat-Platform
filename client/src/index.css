@@ -1,0 +1,42 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #182b36;
+  background: #f3f6f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); letter-spacing: -0.04em; margin: 0.6rem 0; }
+h2 { font-size: 1.15rem; }
+p { line-height: 1.65; }
+.muted, dt { color: #60737e; }
+.header { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem max(1.5rem, calc((100% - 1040px) / 2)); background: white; border-bottom: 1px solid #dfe7ea; }
+.brand { color: #164e50; font-size: 1.15rem; font-weight: 700; text-decoration: none; }
+.content { max-width: 1088px; margin: 3.5rem auto; padding: 0 1.5rem; }
+.eyebrow { color: #267579; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.13em; }
+.card { background: white; border: 1px solid #dfe7ea; border-radius: 16px; padding: 2rem; box-shadow: 0 8px 24px #182b3605; }
+.centered { max-width: 440px; margin: 10vh auto; }
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+form { display: grid; gap: 0.7rem; margin-top: 1.5rem; }
+label { font-size: 0.9rem; font-weight: 600; }
+input { width: 100%; padding: 0.8rem; border: 1px solid #bccbd1; border-radius: 8px; font: inherit; margin-bottom: 0.6rem; }
+button { cursor: pointer; border: 1px solid transparent; border-radius: 8px; background: #17686b; color: white; padding: 0.8rem 1.2rem; font: inherit; font-weight: 600; }
+button:hover { background: #105457; }
+button:disabled { opacity: 0.6; cursor: wait; }
+button.secondary { color: #29444f; background: white; border-color: #ccd9dd; }
+button.secondary:hover { background: #f3f6f7; }
+:focus-visible { outline: 3px solid #59a8b8; outline-offset: 3px; }
+dl { display: grid; gap: 0.5rem; }
+dt { font-size: 0.8rem; margin-top: 0.5rem; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.badge { display: inline-block; font-size: 0.75rem; font-weight: 600; border-radius: 20px; padding: 0.4rem 0.7rem; background: #eef0f2; color: #52616a; }
+.badge.enabled { background: #e5f5ee; color: #216147; }
+.error { background: #fff0ef; color: #9c302a; border-radius: 8px; padding: 0.8rem; overflow-wrap: anywhere; }
+.loading { padding: 3rem; text-align: center; }
+@media (max-width: 640px) {
+  .panels { grid-template-columns: 1fr; }
+  .centered { margin: 2rem 1rem; }
+  .card { padding: 1.5rem; }
+  .content { margin-top: 2rem; }
+}

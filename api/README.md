@@ -17,6 +17,8 @@ Stop the server with Ctrl+C. `npm ci` installs the versions recorded in
 `package-lock.json`; you do not need a global Nest CLI.
 
 The API reads and validates configuration from its `.env` on startup.
+`CLIENT_ORIGIN` defaults to `http://localhost:5173` and is the exact browser
+origin allowed for credentialed CORS from the client app.
 Use `.env.example` as a template, replace its placeholders, and generate a
 unique random JWT secret of at least 32 characters. Set `NODE_ENV=production`
 when using HTTPS in production; this makes the session cookie `Secure`.

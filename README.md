@@ -61,6 +61,12 @@ the image build. A one-shot migration container applies pending API migrations
 before the API starts; test-user seeding remains an explicit local command.
 See [API instructions](api/README.md#run-in-docker) for details.
 
+## Client app
+
+The React client runs at http://localhost:5173 with login and a protected
+`/me` page. See [client setup](client/README.md) for environment configuration,
+startup commands and the two seeded-client test flows.
+
 ## Notes
 
 - PostgreSQL is available to programs on the host at `localhost:5433`, not
