@@ -64,6 +64,29 @@ computers also sign out inside Chatwoot. Client/admin apps share the API cookie
 on localhost; use separate browser profiles/private windows to test different
 platform users simultaneously.
 
+## File Archiver panel
+
+The real HTML entry `dashboard-app.html` is built alongside the main SPA.
+The API's [local integration setup](../api/README.md#phase-0-step-6-local-mail-webhooks-and-archiving)
+registers it in Chatwoot automatically. Keep the Vite server running.
+
+Open a conversation in `/chat`, then select **File Archiver** in the
+conversation details. It lists client attachments, lets you choose **General**
+or **Cases**, and saves an audited copy. The original remains in Chatwoot.
+The receipt shows the relative storage path and audit ID. Failed private-note
+delivery can be retried with **Finish audit note**, without duplicating the copy.
+
+The panel accepts `appContext` only from its direct Chatwoot parent with the
+configured `VITE_CHATWOOT_URL` origin. These context IDs are not credentials:
+every API request still requires the NestJS admin cookie, and the API fetches
+attachment ownership itself. Do not put an API token in Dashboard App URLs.
+An expired session returns through `/login?next=archive`, not a recursively
+embedded inbox.
+
+When serving the production build, keep the separate `dashboard-app.html`
+entry and permit framing by both the Chatwoot origin and the top-level admin
+origin in `frame-ancestors` (all ancestors must be allowed).
+
 ## Checks and build
 
 ```sh
@@ -73,5 +96,5 @@ npm run build
 ```
 
 `dist` contains the static production app; configure the static server's SPA
-fallback for `/login`, `/chat` and `/users`. Frontend containerization, the
-file-archive panel, email/webhooks and production hardening are separate steps.
+fallback for `/login`, `/chat` and `/users`. Production hardening and frontend
+containerization remain separate steps.

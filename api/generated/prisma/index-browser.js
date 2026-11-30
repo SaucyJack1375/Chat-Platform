@@ -139,7 +139,18 @@ exports.Prisma.FileMoveScalarFieldEnum = {
   contactIdentifier: 'contactIdentifier',
   destination: 'destination',
   movedByAdminId: 'movedByAdminId',
-  movedAt: 'movedAt'
+  movedAt: 'movedAt',
+  archivePath: 'archivePath',
+  copiedAt: 'copiedAt',
+  noteAttemptedAt: 'noteAttemptedAt',
+  notePostedAt: 'notePostedAt',
+  processingUntil: 'processingUntil'
+};
+
+exports.Prisma.NotificationWindowScalarFieldEnum = {
+  conversationId: 'conversationId',
+  attemptedAt: 'attemptedAt',
+  sentAt: 'sentAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -163,7 +174,8 @@ exports.UserRole = exports.$Enums.UserRole = {
 
 exports.Prisma.ModelName = {
   User: 'User',
-  FileMove: 'FileMove'
+  FileMove: 'FileMove',
+  NotificationWindow: 'NotificationWindow'
 };
 
 /**

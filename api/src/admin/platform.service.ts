@@ -26,7 +26,7 @@ export class PlatformService {
         {
           method,
           headers: {
-            api_access_token: token,
+            Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
           body: body ? JSON.stringify(body) : undefined,

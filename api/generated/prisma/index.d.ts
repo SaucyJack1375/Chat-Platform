@@ -23,6 +23,11 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
  * 
  */
 export type FileMove = $Result.DefaultSelection<Prisma.$FileMovePayload>
+/**
+ * Model NotificationWindow
+ * 
+ */
+export type NotificationWindow = $Result.DefaultSelection<Prisma.$NotificationWindowPayload>
 
 /**
  * Enums
@@ -178,6 +183,16 @@ export class PrismaClient<
     * ```
     */
   get fileMove(): Prisma.FileMoveDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.notificationWindow`: Exposes CRUD operations for the **NotificationWindow** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more NotificationWindows
+    * const notificationWindows = await prisma.notificationWindow.findMany()
+    * ```
+    */
+  get notificationWindow(): Prisma.NotificationWindowDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -620,7 +635,8 @@ export namespace Prisma {
 
   export const ModelName: {
     User: 'User',
-    FileMove: 'FileMove'
+    FileMove: 'FileMove',
+    NotificationWindow: 'NotificationWindow'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -639,7 +655,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "fileMove"
+      modelProps: "user" | "fileMove" | "notificationWindow"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -791,6 +807,80 @@ export namespace Prisma {
           }
         }
       }
+      NotificationWindow: {
+        payload: Prisma.$NotificationWindowPayload<ExtArgs>
+        fields: Prisma.NotificationWindowFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.NotificationWindowFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.NotificationWindowFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload>
+          }
+          findFirst: {
+            args: Prisma.NotificationWindowFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.NotificationWindowFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload>
+          }
+          findMany: {
+            args: Prisma.NotificationWindowFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload>[]
+          }
+          create: {
+            args: Prisma.NotificationWindowCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload>
+          }
+          createMany: {
+            args: Prisma.NotificationWindowCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.NotificationWindowCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload>[]
+          }
+          delete: {
+            args: Prisma.NotificationWindowDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload>
+          }
+          update: {
+            args: Prisma.NotificationWindowUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload>
+          }
+          deleteMany: {
+            args: Prisma.NotificationWindowDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.NotificationWindowUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.NotificationWindowUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload>[]
+          }
+          upsert: {
+            args: Prisma.NotificationWindowUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$NotificationWindowPayload>
+          }
+          aggregate: {
+            args: Prisma.NotificationWindowAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateNotificationWindow>
+          }
+          groupBy: {
+            args: Prisma.NotificationWindowGroupByArgs<ExtArgs>
+            result: $Utils.Optional<NotificationWindowGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.NotificationWindowCountArgs<ExtArgs>
+            result: $Utils.Optional<NotificationWindowCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -889,6 +979,7 @@ export namespace Prisma {
   export type GlobalOmitConfig = {
     user?: UserOmit
     fileMove?: FileMoveOmit
+    notificationWindow?: NotificationWindowOmit
   }
 
   /* Types for Logging */
@@ -2180,6 +2271,11 @@ export namespace Prisma {
     destination: string | null
     movedByAdminId: number | null
     movedAt: Date | null
+    archivePath: string | null
+    copiedAt: Date | null
+    noteAttemptedAt: Date | null
+    notePostedAt: Date | null
+    processingUntil: Date | null
   }
 
   export type FileMoveMaxAggregateOutputType = {
@@ -2190,6 +2286,11 @@ export namespace Prisma {
     destination: string | null
     movedByAdminId: number | null
     movedAt: Date | null
+    archivePath: string | null
+    copiedAt: Date | null
+    noteAttemptedAt: Date | null
+    notePostedAt: Date | null
+    processingUntil: Date | null
   }
 
   export type FileMoveCountAggregateOutputType = {
@@ -2200,6 +2301,11 @@ export namespace Prisma {
     destination: number
     movedByAdminId: number
     movedAt: number
+    archivePath: number
+    copiedAt: number
+    noteAttemptedAt: number
+    notePostedAt: number
+    processingUntil: number
     _all: number
   }
 
@@ -2226,6 +2332,11 @@ export namespace Prisma {
     destination?: true
     movedByAdminId?: true
     movedAt?: true
+    archivePath?: true
+    copiedAt?: true
+    noteAttemptedAt?: true
+    notePostedAt?: true
+    processingUntil?: true
   }
 
   export type FileMoveMaxAggregateInputType = {
@@ -2236,6 +2347,11 @@ export namespace Prisma {
     destination?: true
     movedByAdminId?: true
     movedAt?: true
+    archivePath?: true
+    copiedAt?: true
+    noteAttemptedAt?: true
+    notePostedAt?: true
+    processingUntil?: true
   }
 
   export type FileMoveCountAggregateInputType = {
@@ -2246,6 +2362,11 @@ export namespace Prisma {
     destination?: true
     movedByAdminId?: true
     movedAt?: true
+    archivePath?: true
+    copiedAt?: true
+    noteAttemptedAt?: true
+    notePostedAt?: true
+    processingUntil?: true
     _all?: true
   }
 
@@ -2343,6 +2464,11 @@ export namespace Prisma {
     destination: string
     movedByAdminId: number
     movedAt: Date
+    archivePath: string | null
+    copiedAt: Date | null
+    noteAttemptedAt: Date | null
+    notePostedAt: Date | null
+    processingUntil: Date | null
     _count: FileMoveCountAggregateOutputType | null
     _avg: FileMoveAvgAggregateOutputType | null
     _sum: FileMoveSumAggregateOutputType | null
@@ -2372,6 +2498,11 @@ export namespace Prisma {
     destination?: boolean
     movedByAdminId?: boolean
     movedAt?: boolean
+    archivePath?: boolean
+    copiedAt?: boolean
+    noteAttemptedAt?: boolean
+    notePostedAt?: boolean
+    processingUntil?: boolean
     movedByAdmin?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fileMove"]>
 
@@ -2383,6 +2514,11 @@ export namespace Prisma {
     destination?: boolean
     movedByAdminId?: boolean
     movedAt?: boolean
+    archivePath?: boolean
+    copiedAt?: boolean
+    noteAttemptedAt?: boolean
+    notePostedAt?: boolean
+    processingUntil?: boolean
     movedByAdmin?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fileMove"]>
 
@@ -2394,6 +2530,11 @@ export namespace Prisma {
     destination?: boolean
     movedByAdminId?: boolean
     movedAt?: boolean
+    archivePath?: boolean
+    copiedAt?: boolean
+    noteAttemptedAt?: boolean
+    notePostedAt?: boolean
+    processingUntil?: boolean
     movedByAdmin?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fileMove"]>
 
@@ -2405,9 +2546,14 @@ export namespace Prisma {
     destination?: boolean
     movedByAdminId?: boolean
     movedAt?: boolean
+    archivePath?: boolean
+    copiedAt?: boolean
+    noteAttemptedAt?: boolean
+    notePostedAt?: boolean
+    processingUntil?: boolean
   }
 
-  export type FileMoveOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "attachmentId" | "conversationId" | "contactIdentifier" | "destination" | "movedByAdminId" | "movedAt", ExtArgs["result"]["fileMove"]>
+  export type FileMoveOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "attachmentId" | "conversationId" | "contactIdentifier" | "destination" | "movedByAdminId" | "movedAt" | "archivePath" | "copiedAt" | "noteAttemptedAt" | "notePostedAt" | "processingUntil", ExtArgs["result"]["fileMove"]>
   export type FileMoveInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     movedByAdmin?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -2431,6 +2577,11 @@ export namespace Prisma {
       destination: string
       movedByAdminId: number
       movedAt: Date
+      archivePath: string | null
+      copiedAt: Date | null
+      noteAttemptedAt: Date | null
+      notePostedAt: Date | null
+      processingUntil: Date | null
     }, ExtArgs["result"]["fileMove"]>
     composites: {}
   }
@@ -2862,6 +3013,11 @@ export namespace Prisma {
     readonly destination: FieldRef<"FileMove", 'String'>
     readonly movedByAdminId: FieldRef<"FileMove", 'Int'>
     readonly movedAt: FieldRef<"FileMove", 'DateTime'>
+    readonly archivePath: FieldRef<"FileMove", 'String'>
+    readonly copiedAt: FieldRef<"FileMove", 'DateTime'>
+    readonly noteAttemptedAt: FieldRef<"FileMove", 'DateTime'>
+    readonly notePostedAt: FieldRef<"FileMove", 'DateTime'>
+    readonly processingUntil: FieldRef<"FileMove", 'DateTime'>
   }
     
 
@@ -3277,6 +3433,1009 @@ export namespace Prisma {
 
 
   /**
+   * Model NotificationWindow
+   */
+
+  export type AggregateNotificationWindow = {
+    _count: NotificationWindowCountAggregateOutputType | null
+    _avg: NotificationWindowAvgAggregateOutputType | null
+    _sum: NotificationWindowSumAggregateOutputType | null
+    _min: NotificationWindowMinAggregateOutputType | null
+    _max: NotificationWindowMaxAggregateOutputType | null
+  }
+
+  export type NotificationWindowAvgAggregateOutputType = {
+    conversationId: number | null
+  }
+
+  export type NotificationWindowSumAggregateOutputType = {
+    conversationId: number | null
+  }
+
+  export type NotificationWindowMinAggregateOutputType = {
+    conversationId: number | null
+    attemptedAt: Date | null
+    sentAt: Date | null
+  }
+
+  export type NotificationWindowMaxAggregateOutputType = {
+    conversationId: number | null
+    attemptedAt: Date | null
+    sentAt: Date | null
+  }
+
+  export type NotificationWindowCountAggregateOutputType = {
+    conversationId: number
+    attemptedAt: number
+    sentAt: number
+    _all: number
+  }
+
+
+  export type NotificationWindowAvgAggregateInputType = {
+    conversationId?: true
+  }
+
+  export type NotificationWindowSumAggregateInputType = {
+    conversationId?: true
+  }
+
+  export type NotificationWindowMinAggregateInputType = {
+    conversationId?: true
+    attemptedAt?: true
+    sentAt?: true
+  }
+
+  export type NotificationWindowMaxAggregateInputType = {
+    conversationId?: true
+    attemptedAt?: true
+    sentAt?: true
+  }
+
+  export type NotificationWindowCountAggregateInputType = {
+    conversationId?: true
+    attemptedAt?: true
+    sentAt?: true
+    _all?: true
+  }
+
+  export type NotificationWindowAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which NotificationWindow to aggregate.
+     */
+    where?: NotificationWindowWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NotificationWindows to fetch.
+     */
+    orderBy?: NotificationWindowOrderByWithRelationInput | NotificationWindowOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: NotificationWindowWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NotificationWindows from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NotificationWindows.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned NotificationWindows
+    **/
+    _count?: true | NotificationWindowCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: NotificationWindowAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: NotificationWindowSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: NotificationWindowMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: NotificationWindowMaxAggregateInputType
+  }
+
+  export type GetNotificationWindowAggregateType<T extends NotificationWindowAggregateArgs> = {
+        [P in keyof T & keyof AggregateNotificationWindow]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateNotificationWindow[P]>
+      : GetScalarType<T[P], AggregateNotificationWindow[P]>
+  }
+
+
+
+
+  export type NotificationWindowGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: NotificationWindowWhereInput
+    orderBy?: NotificationWindowOrderByWithAggregationInput | NotificationWindowOrderByWithAggregationInput[]
+    by: NotificationWindowScalarFieldEnum[] | NotificationWindowScalarFieldEnum
+    having?: NotificationWindowScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: NotificationWindowCountAggregateInputType | true
+    _avg?: NotificationWindowAvgAggregateInputType
+    _sum?: NotificationWindowSumAggregateInputType
+    _min?: NotificationWindowMinAggregateInputType
+    _max?: NotificationWindowMaxAggregateInputType
+  }
+
+  export type NotificationWindowGroupByOutputType = {
+    conversationId: number
+    attemptedAt: Date
+    sentAt: Date | null
+    _count: NotificationWindowCountAggregateOutputType | null
+    _avg: NotificationWindowAvgAggregateOutputType | null
+    _sum: NotificationWindowSumAggregateOutputType | null
+    _min: NotificationWindowMinAggregateOutputType | null
+    _max: NotificationWindowMaxAggregateOutputType | null
+  }
+
+  type GetNotificationWindowGroupByPayload<T extends NotificationWindowGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<NotificationWindowGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof NotificationWindowGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], NotificationWindowGroupByOutputType[P]>
+            : GetScalarType<T[P], NotificationWindowGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type NotificationWindowSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    conversationId?: boolean
+    attemptedAt?: boolean
+    sentAt?: boolean
+  }, ExtArgs["result"]["notificationWindow"]>
+
+  export type NotificationWindowSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    conversationId?: boolean
+    attemptedAt?: boolean
+    sentAt?: boolean
+  }, ExtArgs["result"]["notificationWindow"]>
+
+  export type NotificationWindowSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    conversationId?: boolean
+    attemptedAt?: boolean
+    sentAt?: boolean
+  }, ExtArgs["result"]["notificationWindow"]>
+
+  export type NotificationWindowSelectScalar = {
+    conversationId?: boolean
+    attemptedAt?: boolean
+    sentAt?: boolean
+  }
+
+  export type NotificationWindowOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"conversationId" | "attemptedAt" | "sentAt", ExtArgs["result"]["notificationWindow"]>
+
+  export type $NotificationWindowPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "NotificationWindow"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      conversationId: number
+      attemptedAt: Date
+      sentAt: Date | null
+    }, ExtArgs["result"]["notificationWindow"]>
+    composites: {}
+  }
+
+  type NotificationWindowGetPayload<S extends boolean | null | undefined | NotificationWindowDefaultArgs> = $Result.GetResult<Prisma.$NotificationWindowPayload, S>
+
+  type NotificationWindowCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<NotificationWindowFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: NotificationWindowCountAggregateInputType | true
+    }
+
+  export interface NotificationWindowDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['NotificationWindow'], meta: { name: 'NotificationWindow' } }
+    /**
+     * Find zero or one NotificationWindow that matches the filter.
+     * @param {NotificationWindowFindUniqueArgs} args - Arguments to find a NotificationWindow
+     * @example
+     * // Get one NotificationWindow
+     * const notificationWindow = await prisma.notificationWindow.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends NotificationWindowFindUniqueArgs>(args: SelectSubset<T, NotificationWindowFindUniqueArgs<ExtArgs>>): Prisma__NotificationWindowClient<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one NotificationWindow that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {NotificationWindowFindUniqueOrThrowArgs} args - Arguments to find a NotificationWindow
+     * @example
+     * // Get one NotificationWindow
+     * const notificationWindow = await prisma.notificationWindow.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends NotificationWindowFindUniqueOrThrowArgs>(args: SelectSubset<T, NotificationWindowFindUniqueOrThrowArgs<ExtArgs>>): Prisma__NotificationWindowClient<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first NotificationWindow that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationWindowFindFirstArgs} args - Arguments to find a NotificationWindow
+     * @example
+     * // Get one NotificationWindow
+     * const notificationWindow = await prisma.notificationWindow.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends NotificationWindowFindFirstArgs>(args?: SelectSubset<T, NotificationWindowFindFirstArgs<ExtArgs>>): Prisma__NotificationWindowClient<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first NotificationWindow that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationWindowFindFirstOrThrowArgs} args - Arguments to find a NotificationWindow
+     * @example
+     * // Get one NotificationWindow
+     * const notificationWindow = await prisma.notificationWindow.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends NotificationWindowFindFirstOrThrowArgs>(args?: SelectSubset<T, NotificationWindowFindFirstOrThrowArgs<ExtArgs>>): Prisma__NotificationWindowClient<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more NotificationWindows that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationWindowFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all NotificationWindows
+     * const notificationWindows = await prisma.notificationWindow.findMany()
+     * 
+     * // Get first 10 NotificationWindows
+     * const notificationWindows = await prisma.notificationWindow.findMany({ take: 10 })
+     * 
+     * // Only select the `conversationId`
+     * const notificationWindowWithConversationIdOnly = await prisma.notificationWindow.findMany({ select: { conversationId: true } })
+     * 
+     */
+    findMany<T extends NotificationWindowFindManyArgs>(args?: SelectSubset<T, NotificationWindowFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a NotificationWindow.
+     * @param {NotificationWindowCreateArgs} args - Arguments to create a NotificationWindow.
+     * @example
+     * // Create one NotificationWindow
+     * const NotificationWindow = await prisma.notificationWindow.create({
+     *   data: {
+     *     // ... data to create a NotificationWindow
+     *   }
+     * })
+     * 
+     */
+    create<T extends NotificationWindowCreateArgs>(args: SelectSubset<T, NotificationWindowCreateArgs<ExtArgs>>): Prisma__NotificationWindowClient<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many NotificationWindows.
+     * @param {NotificationWindowCreateManyArgs} args - Arguments to create many NotificationWindows.
+     * @example
+     * // Create many NotificationWindows
+     * const notificationWindow = await prisma.notificationWindow.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends NotificationWindowCreateManyArgs>(args?: SelectSubset<T, NotificationWindowCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many NotificationWindows and returns the data saved in the database.
+     * @param {NotificationWindowCreateManyAndReturnArgs} args - Arguments to create many NotificationWindows.
+     * @example
+     * // Create many NotificationWindows
+     * const notificationWindow = await prisma.notificationWindow.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many NotificationWindows and only return the `conversationId`
+     * const notificationWindowWithConversationIdOnly = await prisma.notificationWindow.createManyAndReturn({
+     *   select: { conversationId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends NotificationWindowCreateManyAndReturnArgs>(args?: SelectSubset<T, NotificationWindowCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a NotificationWindow.
+     * @param {NotificationWindowDeleteArgs} args - Arguments to delete one NotificationWindow.
+     * @example
+     * // Delete one NotificationWindow
+     * const NotificationWindow = await prisma.notificationWindow.delete({
+     *   where: {
+     *     // ... filter to delete one NotificationWindow
+     *   }
+     * })
+     * 
+     */
+    delete<T extends NotificationWindowDeleteArgs>(args: SelectSubset<T, NotificationWindowDeleteArgs<ExtArgs>>): Prisma__NotificationWindowClient<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one NotificationWindow.
+     * @param {NotificationWindowUpdateArgs} args - Arguments to update one NotificationWindow.
+     * @example
+     * // Update one NotificationWindow
+     * const notificationWindow = await prisma.notificationWindow.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends NotificationWindowUpdateArgs>(args: SelectSubset<T, NotificationWindowUpdateArgs<ExtArgs>>): Prisma__NotificationWindowClient<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more NotificationWindows.
+     * @param {NotificationWindowDeleteManyArgs} args - Arguments to filter NotificationWindows to delete.
+     * @example
+     * // Delete a few NotificationWindows
+     * const { count } = await prisma.notificationWindow.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends NotificationWindowDeleteManyArgs>(args?: SelectSubset<T, NotificationWindowDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more NotificationWindows.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationWindowUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many NotificationWindows
+     * const notificationWindow = await prisma.notificationWindow.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends NotificationWindowUpdateManyArgs>(args: SelectSubset<T, NotificationWindowUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more NotificationWindows and returns the data updated in the database.
+     * @param {NotificationWindowUpdateManyAndReturnArgs} args - Arguments to update many NotificationWindows.
+     * @example
+     * // Update many NotificationWindows
+     * const notificationWindow = await prisma.notificationWindow.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more NotificationWindows and only return the `conversationId`
+     * const notificationWindowWithConversationIdOnly = await prisma.notificationWindow.updateManyAndReturn({
+     *   select: { conversationId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends NotificationWindowUpdateManyAndReturnArgs>(args: SelectSubset<T, NotificationWindowUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one NotificationWindow.
+     * @param {NotificationWindowUpsertArgs} args - Arguments to update or create a NotificationWindow.
+     * @example
+     * // Update or create a NotificationWindow
+     * const notificationWindow = await prisma.notificationWindow.upsert({
+     *   create: {
+     *     // ... data to create a NotificationWindow
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the NotificationWindow we want to update
+     *   }
+     * })
+     */
+    upsert<T extends NotificationWindowUpsertArgs>(args: SelectSubset<T, NotificationWindowUpsertArgs<ExtArgs>>): Prisma__NotificationWindowClient<$Result.GetResult<Prisma.$NotificationWindowPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of NotificationWindows.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationWindowCountArgs} args - Arguments to filter NotificationWindows to count.
+     * @example
+     * // Count the number of NotificationWindows
+     * const count = await prisma.notificationWindow.count({
+     *   where: {
+     *     // ... the filter for the NotificationWindows we want to count
+     *   }
+     * })
+    **/
+    count<T extends NotificationWindowCountArgs>(
+      args?: Subset<T, NotificationWindowCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], NotificationWindowCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a NotificationWindow.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationWindowAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends NotificationWindowAggregateArgs>(args: Subset<T, NotificationWindowAggregateArgs>): Prisma.PrismaPromise<GetNotificationWindowAggregateType<T>>
+
+    /**
+     * Group by NotificationWindow.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {NotificationWindowGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends NotificationWindowGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: NotificationWindowGroupByArgs['orderBy'] }
+        : { orderBy?: NotificationWindowGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, NotificationWindowGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetNotificationWindowGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the NotificationWindow model
+   */
+  readonly fields: NotificationWindowFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for NotificationWindow.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__NotificationWindowClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the NotificationWindow model
+   */
+  interface NotificationWindowFieldRefs {
+    readonly conversationId: FieldRef<"NotificationWindow", 'Int'>
+    readonly attemptedAt: FieldRef<"NotificationWindow", 'DateTime'>
+    readonly sentAt: FieldRef<"NotificationWindow", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * NotificationWindow findUnique
+   */
+  export type NotificationWindowFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * Filter, which NotificationWindow to fetch.
+     */
+    where: NotificationWindowWhereUniqueInput
+  }
+
+  /**
+   * NotificationWindow findUniqueOrThrow
+   */
+  export type NotificationWindowFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * Filter, which NotificationWindow to fetch.
+     */
+    where: NotificationWindowWhereUniqueInput
+  }
+
+  /**
+   * NotificationWindow findFirst
+   */
+  export type NotificationWindowFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * Filter, which NotificationWindow to fetch.
+     */
+    where?: NotificationWindowWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NotificationWindows to fetch.
+     */
+    orderBy?: NotificationWindowOrderByWithRelationInput | NotificationWindowOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for NotificationWindows.
+     */
+    cursor?: NotificationWindowWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NotificationWindows from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NotificationWindows.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NotificationWindows.
+     */
+    distinct?: NotificationWindowScalarFieldEnum | NotificationWindowScalarFieldEnum[]
+  }
+
+  /**
+   * NotificationWindow findFirstOrThrow
+   */
+  export type NotificationWindowFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * Filter, which NotificationWindow to fetch.
+     */
+    where?: NotificationWindowWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NotificationWindows to fetch.
+     */
+    orderBy?: NotificationWindowOrderByWithRelationInput | NotificationWindowOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for NotificationWindows.
+     */
+    cursor?: NotificationWindowWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NotificationWindows from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NotificationWindows.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of NotificationWindows.
+     */
+    distinct?: NotificationWindowScalarFieldEnum | NotificationWindowScalarFieldEnum[]
+  }
+
+  /**
+   * NotificationWindow findMany
+   */
+  export type NotificationWindowFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * Filter, which NotificationWindows to fetch.
+     */
+    where?: NotificationWindowWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of NotificationWindows to fetch.
+     */
+    orderBy?: NotificationWindowOrderByWithRelationInput | NotificationWindowOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing NotificationWindows.
+     */
+    cursor?: NotificationWindowWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` NotificationWindows from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` NotificationWindows.
+     */
+    skip?: number
+    distinct?: NotificationWindowScalarFieldEnum | NotificationWindowScalarFieldEnum[]
+  }
+
+  /**
+   * NotificationWindow create
+   */
+  export type NotificationWindowCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * The data needed to create a NotificationWindow.
+     */
+    data: XOR<NotificationWindowCreateInput, NotificationWindowUncheckedCreateInput>
+  }
+
+  /**
+   * NotificationWindow createMany
+   */
+  export type NotificationWindowCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many NotificationWindows.
+     */
+    data: NotificationWindowCreateManyInput | NotificationWindowCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * NotificationWindow createManyAndReturn
+   */
+  export type NotificationWindowCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * The data used to create many NotificationWindows.
+     */
+    data: NotificationWindowCreateManyInput | NotificationWindowCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * NotificationWindow update
+   */
+  export type NotificationWindowUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * The data needed to update a NotificationWindow.
+     */
+    data: XOR<NotificationWindowUpdateInput, NotificationWindowUncheckedUpdateInput>
+    /**
+     * Choose, which NotificationWindow to update.
+     */
+    where: NotificationWindowWhereUniqueInput
+  }
+
+  /**
+   * NotificationWindow updateMany
+   */
+  export type NotificationWindowUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update NotificationWindows.
+     */
+    data: XOR<NotificationWindowUpdateManyMutationInput, NotificationWindowUncheckedUpdateManyInput>
+    /**
+     * Filter which NotificationWindows to update
+     */
+    where?: NotificationWindowWhereInput
+    /**
+     * Limit how many NotificationWindows to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * NotificationWindow updateManyAndReturn
+   */
+  export type NotificationWindowUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * The data used to update NotificationWindows.
+     */
+    data: XOR<NotificationWindowUpdateManyMutationInput, NotificationWindowUncheckedUpdateManyInput>
+    /**
+     * Filter which NotificationWindows to update
+     */
+    where?: NotificationWindowWhereInput
+    /**
+     * Limit how many NotificationWindows to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * NotificationWindow upsert
+   */
+  export type NotificationWindowUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * The filter to search for the NotificationWindow to update in case it exists.
+     */
+    where: NotificationWindowWhereUniqueInput
+    /**
+     * In case the NotificationWindow found by the `where` argument doesn't exist, create a new NotificationWindow with this data.
+     */
+    create: XOR<NotificationWindowCreateInput, NotificationWindowUncheckedCreateInput>
+    /**
+     * In case the NotificationWindow was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<NotificationWindowUpdateInput, NotificationWindowUncheckedUpdateInput>
+  }
+
+  /**
+   * NotificationWindow delete
+   */
+  export type NotificationWindowDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+    /**
+     * Filter which NotificationWindow to delete.
+     */
+    where: NotificationWindowWhereUniqueInput
+  }
+
+  /**
+   * NotificationWindow deleteMany
+   */
+  export type NotificationWindowDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which NotificationWindows to delete
+     */
+    where?: NotificationWindowWhereInput
+    /**
+     * Limit how many NotificationWindows to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * NotificationWindow without action
+   */
+  export type NotificationWindowDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the NotificationWindow
+     */
+    select?: NotificationWindowSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the NotificationWindow
+     */
+    omit?: NotificationWindowOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -3311,10 +4470,24 @@ export namespace Prisma {
     contactIdentifier: 'contactIdentifier',
     destination: 'destination',
     movedByAdminId: 'movedByAdminId',
-    movedAt: 'movedAt'
+    movedAt: 'movedAt',
+    archivePath: 'archivePath',
+    copiedAt: 'copiedAt',
+    noteAttemptedAt: 'noteAttemptedAt',
+    notePostedAt: 'notePostedAt',
+    processingUntil: 'processingUntil'
   };
 
   export type FileMoveScalarFieldEnum = (typeof FileMoveScalarFieldEnum)[keyof typeof FileMoveScalarFieldEnum]
+
+
+  export const NotificationWindowScalarFieldEnum: {
+    conversationId: 'conversationId',
+    attemptedAt: 'attemptedAt',
+    sentAt: 'sentAt'
+  };
+
+  export type NotificationWindowScalarFieldEnum = (typeof NotificationWindowScalarFieldEnum)[keyof typeof NotificationWindowScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -3509,6 +4682,11 @@ export namespace Prisma {
     destination?: StringFilter<"FileMove"> | string
     movedByAdminId?: IntFilter<"FileMove"> | number
     movedAt?: DateTimeFilter<"FileMove"> | Date | string
+    archivePath?: StringNullableFilter<"FileMove"> | string | null
+    copiedAt?: DateTimeNullableFilter<"FileMove"> | Date | string | null
+    noteAttemptedAt?: DateTimeNullableFilter<"FileMove"> | Date | string | null
+    notePostedAt?: DateTimeNullableFilter<"FileMove"> | Date | string | null
+    processingUntil?: DateTimeNullableFilter<"FileMove"> | Date | string | null
     movedByAdmin?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
 
@@ -3520,6 +4698,11 @@ export namespace Prisma {
     destination?: SortOrder
     movedByAdminId?: SortOrder
     movedAt?: SortOrder
+    archivePath?: SortOrderInput | SortOrder
+    copiedAt?: SortOrderInput | SortOrder
+    noteAttemptedAt?: SortOrderInput | SortOrder
+    notePostedAt?: SortOrderInput | SortOrder
+    processingUntil?: SortOrderInput | SortOrder
     movedByAdmin?: UserOrderByWithRelationInput
   }
 
@@ -3535,6 +4718,11 @@ export namespace Prisma {
     destination?: StringFilter<"FileMove"> | string
     movedByAdminId?: IntFilter<"FileMove"> | number
     movedAt?: DateTimeFilter<"FileMove"> | Date | string
+    archivePath?: StringNullableFilter<"FileMove"> | string | null
+    copiedAt?: DateTimeNullableFilter<"FileMove"> | Date | string | null
+    noteAttemptedAt?: DateTimeNullableFilter<"FileMove"> | Date | string | null
+    notePostedAt?: DateTimeNullableFilter<"FileMove"> | Date | string | null
+    processingUntil?: DateTimeNullableFilter<"FileMove"> | Date | string | null
     movedByAdmin?: XOR<UserScalarRelationFilter, UserWhereInput>
   }, "id" | "attachmentId_destination">
 
@@ -3546,6 +4734,11 @@ export namespace Prisma {
     destination?: SortOrder
     movedByAdminId?: SortOrder
     movedAt?: SortOrder
+    archivePath?: SortOrderInput | SortOrder
+    copiedAt?: SortOrderInput | SortOrder
+    noteAttemptedAt?: SortOrderInput | SortOrder
+    notePostedAt?: SortOrderInput | SortOrder
+    processingUntil?: SortOrderInput | SortOrder
     _count?: FileMoveCountOrderByAggregateInput
     _avg?: FileMoveAvgOrderByAggregateInput
     _max?: FileMoveMaxOrderByAggregateInput
@@ -3564,6 +4757,55 @@ export namespace Prisma {
     destination?: StringWithAggregatesFilter<"FileMove"> | string
     movedByAdminId?: IntWithAggregatesFilter<"FileMove"> | number
     movedAt?: DateTimeWithAggregatesFilter<"FileMove"> | Date | string
+    archivePath?: StringNullableWithAggregatesFilter<"FileMove"> | string | null
+    copiedAt?: DateTimeNullableWithAggregatesFilter<"FileMove"> | Date | string | null
+    noteAttemptedAt?: DateTimeNullableWithAggregatesFilter<"FileMove"> | Date | string | null
+    notePostedAt?: DateTimeNullableWithAggregatesFilter<"FileMove"> | Date | string | null
+    processingUntil?: DateTimeNullableWithAggregatesFilter<"FileMove"> | Date | string | null
+  }
+
+  export type NotificationWindowWhereInput = {
+    AND?: NotificationWindowWhereInput | NotificationWindowWhereInput[]
+    OR?: NotificationWindowWhereInput[]
+    NOT?: NotificationWindowWhereInput | NotificationWindowWhereInput[]
+    conversationId?: IntFilter<"NotificationWindow"> | number
+    attemptedAt?: DateTimeFilter<"NotificationWindow"> | Date | string
+    sentAt?: DateTimeNullableFilter<"NotificationWindow"> | Date | string | null
+  }
+
+  export type NotificationWindowOrderByWithRelationInput = {
+    conversationId?: SortOrder
+    attemptedAt?: SortOrder
+    sentAt?: SortOrderInput | SortOrder
+  }
+
+  export type NotificationWindowWhereUniqueInput = Prisma.AtLeast<{
+    conversationId?: number
+    AND?: NotificationWindowWhereInput | NotificationWindowWhereInput[]
+    OR?: NotificationWindowWhereInput[]
+    NOT?: NotificationWindowWhereInput | NotificationWindowWhereInput[]
+    attemptedAt?: DateTimeFilter<"NotificationWindow"> | Date | string
+    sentAt?: DateTimeNullableFilter<"NotificationWindow"> | Date | string | null
+  }, "conversationId">
+
+  export type NotificationWindowOrderByWithAggregationInput = {
+    conversationId?: SortOrder
+    attemptedAt?: SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    _count?: NotificationWindowCountOrderByAggregateInput
+    _avg?: NotificationWindowAvgOrderByAggregateInput
+    _max?: NotificationWindowMaxOrderByAggregateInput
+    _min?: NotificationWindowMinOrderByAggregateInput
+    _sum?: NotificationWindowSumOrderByAggregateInput
+  }
+
+  export type NotificationWindowScalarWhereWithAggregatesInput = {
+    AND?: NotificationWindowScalarWhereWithAggregatesInput | NotificationWindowScalarWhereWithAggregatesInput[]
+    OR?: NotificationWindowScalarWhereWithAggregatesInput[]
+    NOT?: NotificationWindowScalarWhereWithAggregatesInput | NotificationWindowScalarWhereWithAggregatesInput[]
+    conversationId?: IntWithAggregatesFilter<"NotificationWindow"> | number
+    attemptedAt?: DateTimeWithAggregatesFilter<"NotificationWindow"> | Date | string
+    sentAt?: DateTimeNullableWithAggregatesFilter<"NotificationWindow"> | Date | string | null
   }
 
   export type UserCreateInput = {
@@ -3650,6 +4892,11 @@ export namespace Prisma {
     contactIdentifier: string
     destination: string
     movedAt?: Date | string
+    archivePath?: string | null
+    copiedAt?: Date | string | null
+    noteAttemptedAt?: Date | string | null
+    notePostedAt?: Date | string | null
+    processingUntil?: Date | string | null
     movedByAdmin: UserCreateNestedOneWithoutFileMovesInput
   }
 
@@ -3661,6 +4908,11 @@ export namespace Prisma {
     destination: string
     movedByAdminId: number
     movedAt?: Date | string
+    archivePath?: string | null
+    copiedAt?: Date | string | null
+    noteAttemptedAt?: Date | string | null
+    notePostedAt?: Date | string | null
+    processingUntil?: Date | string | null
   }
 
   export type FileMoveUpdateInput = {
@@ -3669,6 +4921,11 @@ export namespace Prisma {
     contactIdentifier?: StringFieldUpdateOperationsInput | string
     destination?: StringFieldUpdateOperationsInput | string
     movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivePath?: NullableStringFieldUpdateOperationsInput | string | null
+    copiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    noteAttemptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notePostedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    processingUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     movedByAdmin?: UserUpdateOneRequiredWithoutFileMovesNestedInput
   }
 
@@ -3680,6 +4937,11 @@ export namespace Prisma {
     destination?: StringFieldUpdateOperationsInput | string
     movedByAdminId?: IntFieldUpdateOperationsInput | number
     movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivePath?: NullableStringFieldUpdateOperationsInput | string | null
+    copiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    noteAttemptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notePostedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    processingUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FileMoveCreateManyInput = {
@@ -3690,6 +4952,11 @@ export namespace Prisma {
     destination: string
     movedByAdminId: number
     movedAt?: Date | string
+    archivePath?: string | null
+    copiedAt?: Date | string | null
+    noteAttemptedAt?: Date | string | null
+    notePostedAt?: Date | string | null
+    processingUntil?: Date | string | null
   }
 
   export type FileMoveUpdateManyMutationInput = {
@@ -3698,6 +4965,11 @@ export namespace Prisma {
     contactIdentifier?: StringFieldUpdateOperationsInput | string
     destination?: StringFieldUpdateOperationsInput | string
     movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivePath?: NullableStringFieldUpdateOperationsInput | string | null
+    copiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    noteAttemptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notePostedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    processingUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FileMoveUncheckedUpdateManyInput = {
@@ -3708,6 +4980,53 @@ export namespace Prisma {
     destination?: StringFieldUpdateOperationsInput | string
     movedByAdminId?: IntFieldUpdateOperationsInput | number
     movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivePath?: NullableStringFieldUpdateOperationsInput | string | null
+    copiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    noteAttemptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notePostedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    processingUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type NotificationWindowCreateInput = {
+    conversationId: number
+    attemptedAt: Date | string
+    sentAt?: Date | string | null
+  }
+
+  export type NotificationWindowUncheckedCreateInput = {
+    conversationId: number
+    attemptedAt: Date | string
+    sentAt?: Date | string | null
+  }
+
+  export type NotificationWindowUpdateInput = {
+    conversationId?: IntFieldUpdateOperationsInput | number
+    attemptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type NotificationWindowUncheckedUpdateInput = {
+    conversationId?: IntFieldUpdateOperationsInput | number
+    attemptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type NotificationWindowCreateManyInput = {
+    conversationId: number
+    attemptedAt: Date | string
+    sentAt?: Date | string | null
+  }
+
+  export type NotificationWindowUpdateManyMutationInput = {
+    conversationId?: IntFieldUpdateOperationsInput | number
+    attemptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type NotificationWindowUncheckedUpdateManyInput = {
+    conversationId?: IntFieldUpdateOperationsInput | number
+    attemptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -3910,6 +5229,32 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type UserScalarRelationFilter = {
     is?: UserWhereInput
     isNot?: UserWhereInput
@@ -3928,6 +5273,11 @@ export namespace Prisma {
     destination?: SortOrder
     movedByAdminId?: SortOrder
     movedAt?: SortOrder
+    archivePath?: SortOrder
+    copiedAt?: SortOrder
+    noteAttemptedAt?: SortOrder
+    notePostedAt?: SortOrder
+    processingUntil?: SortOrder
   }
 
   export type FileMoveAvgOrderByAggregateInput = {
@@ -3945,6 +5295,11 @@ export namespace Prisma {
     destination?: SortOrder
     movedByAdminId?: SortOrder
     movedAt?: SortOrder
+    archivePath?: SortOrder
+    copiedAt?: SortOrder
+    noteAttemptedAt?: SortOrder
+    notePostedAt?: SortOrder
+    processingUntil?: SortOrder
   }
 
   export type FileMoveMinOrderByAggregateInput = {
@@ -3955,6 +5310,11 @@ export namespace Prisma {
     destination?: SortOrder
     movedByAdminId?: SortOrder
     movedAt?: SortOrder
+    archivePath?: SortOrder
+    copiedAt?: SortOrder
+    noteAttemptedAt?: SortOrder
+    notePostedAt?: SortOrder
+    processingUntil?: SortOrder
   }
 
   export type FileMoveSumOrderByAggregateInput = {
@@ -3962,6 +5322,64 @@ export namespace Prisma {
     attachmentId?: SortOrder
     conversationId?: SortOrder
     movedByAdminId?: SortOrder
+  }
+
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
+  export type NotificationWindowCountOrderByAggregateInput = {
+    conversationId?: SortOrder
+    attemptedAt?: SortOrder
+    sentAt?: SortOrder
+  }
+
+  export type NotificationWindowAvgOrderByAggregateInput = {
+    conversationId?: SortOrder
+  }
+
+  export type NotificationWindowMaxOrderByAggregateInput = {
+    conversationId?: SortOrder
+    attemptedAt?: SortOrder
+    sentAt?: SortOrder
+  }
+
+  export type NotificationWindowMinOrderByAggregateInput = {
+    conversationId?: SortOrder
+    attemptedAt?: SortOrder
+    sentAt?: SortOrder
+  }
+
+  export type NotificationWindowSumOrderByAggregateInput = {
+    conversationId?: SortOrder
   }
 
   export type FileMoveCreateNestedManyWithoutMovedByAdminInput = {
@@ -4042,6 +5460,14 @@ export namespace Prisma {
     create?: XOR<UserCreateWithoutFileMovesInput, UserUncheckedCreateWithoutFileMovesInput>
     connectOrCreate?: UserCreateOrConnectWithoutFileMovesInput
     connect?: UserWhereUniqueInput
+  }
+
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
   }
 
   export type UserUpdateOneRequiredWithoutFileMovesNestedInput = {
@@ -4214,12 +5640,73 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type FileMoveCreateWithoutMovedByAdminInput = {
     attachmentId: number
     conversationId: number
     contactIdentifier: string
     destination: string
     movedAt?: Date | string
+    archivePath?: string | null
+    copiedAt?: Date | string | null
+    noteAttemptedAt?: Date | string | null
+    notePostedAt?: Date | string | null
+    processingUntil?: Date | string | null
   }
 
   export type FileMoveUncheckedCreateWithoutMovedByAdminInput = {
@@ -4229,6 +5716,11 @@ export namespace Prisma {
     contactIdentifier: string
     destination: string
     movedAt?: Date | string
+    archivePath?: string | null
+    copiedAt?: Date | string | null
+    noteAttemptedAt?: Date | string | null
+    notePostedAt?: Date | string | null
+    processingUntil?: Date | string | null
   }
 
   export type FileMoveCreateOrConnectWithoutMovedByAdminInput = {
@@ -4268,6 +5760,11 @@ export namespace Prisma {
     destination?: StringFilter<"FileMove"> | string
     movedByAdminId?: IntFilter<"FileMove"> | number
     movedAt?: DateTimeFilter<"FileMove"> | Date | string
+    archivePath?: StringNullableFilter<"FileMove"> | string | null
+    copiedAt?: DateTimeNullableFilter<"FileMove"> | Date | string | null
+    noteAttemptedAt?: DateTimeNullableFilter<"FileMove"> | Date | string | null
+    notePostedAt?: DateTimeNullableFilter<"FileMove"> | Date | string | null
+    processingUntil?: DateTimeNullableFilter<"FileMove"> | Date | string | null
   }
 
   export type UserCreateWithoutFileMovesInput = {
@@ -4335,6 +5832,11 @@ export namespace Prisma {
     contactIdentifier: string
     destination: string
     movedAt?: Date | string
+    archivePath?: string | null
+    copiedAt?: Date | string | null
+    noteAttemptedAt?: Date | string | null
+    notePostedAt?: Date | string | null
+    processingUntil?: Date | string | null
   }
 
   export type FileMoveUpdateWithoutMovedByAdminInput = {
@@ -4343,6 +5845,11 @@ export namespace Prisma {
     contactIdentifier?: StringFieldUpdateOperationsInput | string
     destination?: StringFieldUpdateOperationsInput | string
     movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivePath?: NullableStringFieldUpdateOperationsInput | string | null
+    copiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    noteAttemptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notePostedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    processingUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FileMoveUncheckedUpdateWithoutMovedByAdminInput = {
@@ -4352,6 +5859,11 @@ export namespace Prisma {
     contactIdentifier?: StringFieldUpdateOperationsInput | string
     destination?: StringFieldUpdateOperationsInput | string
     movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivePath?: NullableStringFieldUpdateOperationsInput | string | null
+    copiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    noteAttemptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notePostedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    processingUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FileMoveUncheckedUpdateManyWithoutMovedByAdminInput = {
@@ -4361,6 +5873,11 @@ export namespace Prisma {
     contactIdentifier?: StringFieldUpdateOperationsInput | string
     destination?: StringFieldUpdateOperationsInput | string
     movedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivePath?: NullableStringFieldUpdateOperationsInput | string | null
+    copiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    noteAttemptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notePostedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    processingUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
 

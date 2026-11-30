@@ -1,15 +1,17 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/auth-context'
 
 export function LoginPage() {
   const { user, signIn, signOut } = useAuth()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const destination = params.get('next') === 'archive' ? '/dashboard-app.html' : '/chat'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  if (user?.role === 'admin') return <Navigate to="/chat" replace />
+  if (user?.role === 'admin') return <Navigate to={destination} replace />
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -17,7 +19,7 @@ export function LoginPage() {
     setError('')
     try {
       await signIn(email, password)
-      navigate('/chat', { replace: true })
+      navigate(destination, { replace: true })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Login failed.')
     } finally { setBusy(false) }

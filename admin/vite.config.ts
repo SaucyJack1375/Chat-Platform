@@ -4,5 +4,6 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react()],
   server: { host: '127.0.0.1', port: 5174, strictPort: true },
+  build: { rolldownOptions: { input: ['index.html', 'dashboard-app.html'] } },
   test: { environment: 'jsdom', setupFiles: './src/test/setup.ts' },
 })

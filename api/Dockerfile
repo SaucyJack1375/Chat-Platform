@@ -26,6 +26,7 @@ COPY --from=production-dependencies --chown=node:node /app/node_modules ./node_m
 COPY --from=build --chown=node:node /app/package.json ./package.json
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/generated/prisma ./generated/prisma
+RUN mkdir -p /app/archive-data && chown node:node /app/archive-data
 USER node
 EXPOSE 3001
 CMD ["node", "dist/main.js"]

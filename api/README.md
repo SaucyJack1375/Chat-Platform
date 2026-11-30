@@ -2,7 +2,8 @@
 
 This NestJS API includes login, logout, authorization guards and a protected
 profile endpoint with signed Chatwoot identities, admin agent provisioning,
-SSO and client chat-access management. Webhooks and archiving are deferred.
+SSO, client chat-access management, signed offline-message webhooks and audited
+attachment copies.
 
 ## Run locally
 
@@ -142,6 +143,140 @@ The Chatwoot owner then adds the agent under the Website inbox's
 browser. Unexpected SSO origins/paths are rejected. SSO links are credentials:
 do not cache, log, paste or reuse them. Upstream failures return sanitized
 gateway errors; HTTP 401 commonly means missing Platform App permissions.
+
+## Phase 0 Step 6: local mail, webhooks and archiving
+
+Mailpit captures development emails at **http://localhost:8025**; SMTP is
+`mailpit:1025` inside Compose and `localhost:1025` for a host-run API.
+Both Chatwoot processes and the API use it. Nothing is delivered to real
+mailboxes. Do not configure production SMTP credentials in this local stack.
+The current mailer intentionally uses plaintext, unauthenticated local SMTP;
+production transport/TLS configuration is a separate deployment task.
+
+On each machine, add `CHATWOOT_API_TOKEN` to `api/.env`: use the original
+Chatwoot account owner's **Profile Settings > Access Token** from that machine.
+This Application API token is different from the Platform App token and is
+never sent to either React app. Use a dedicated, minimally scoped integration
+account for a production deployment.
+
+Then run from the repository root (Node.js 24 LTS on the host):
+
+```sh
+docker compose up -d --wait rails sidekiq chatwoot-proxy mailpit
+cd api
+npm ci
+node scripts/setup-local-integrations.cjs
+cd ..
+docker compose up -d --build --wait api
+```
+
+The additive migration is applied by `api-migrate`; there is no reset or
+data deletion. For a host-run API, run `npx prisma migrate deploy` and
+`npx prisma generate` from the API directory before starting it.
+
+The setup script is safe to rerun. It:
+
+1. Disables native **email continuity** on the account's Website inboxes.
+   Chatwoot's default reply emails contain conversation content; this platform
+   sends content-free notifications instead. Other inbox types are untouched.
+2. Registers `message_created` at `http://api:3001/webhooks/chatwoot`.
+   Chatwoot calls from Docker, so this is not `localhost:3003`.
+3. Saves Chatwoot's generated signing secret privately as
+   `CHATWOOT_WEBHOOK_SECRET` in `api/.env` without printing it.
+4. Registers **File Archiver** at
+   `http://localhost:5174/dashboard-app.html` under Dashboard Apps.
+
+Restart/recreate the API after running the script so it reads the signing
+secret. Restart the Vite admin server if its build configuration changed.
+Both React apps still run separately with `npm ci` then `npm run dev`.
+
+The integration uses `Authorization: Bearer` headers, supported by the pinned
+Chatwoot version. nginx drops underscore-containing legacy header names such
+as `api_access_token` by default, which otherwise causes misleading 401s.
+
+### Offline notifications
+
+`POST /webhooks/chatwoot` checks `X-Chatwoot-Signature` as
+HMAC-SHA256 of `timestamp.rawBody`, validates the timestamp within five minutes,
+and validates the message DTO. No JWT is required on this server-to-server
+route. The configured Chatwoot account must match.
+
+Incoming client messages, bots and private notes are ignored. For a public
+agent reply, the API fetches current conversation/contact data and checks
+availability. It resolves the recipient from the **local User table** via the
+contact identifier, never from an arbitrary webhook email address. Only
+chat-enabled clients receive mail. Emails contain a generic notification and
+login link, not message content, attachment names or transcripts.
+
+`notification_windows` atomically reserves one attempt per conversation per
+15 minutes in PostgreSQL, surviving API restarts and concurrent requests.
+If SMTP delivery fails or is ambiguous, the API returns an error and keeps the
+cooldown to avoid duplicate deliveries. This intentionally prefers at-most-once
+attempts to retrying possibly delivered emails. Inspect logs/Mailpit and retry
+after the cooldown if necessary; this is not a guaranteed-delivery email queue.
+Chatwoot's account webhook delivery should not be assumed to retry every error.
+
+Contact presence can remain online for about **90 seconds** after closing the
+widget. To test: close/sign out the client, wait for presence to expire, then
+send two agent replies. Exactly one **You have a new support message** email
+should appear in Mailpit. A private note should produce no notification.
+
+Only IDs and outcomes are logged; raw webhook bodies, mail recipients,
+conversation content and credentials are not logged by the API.
+
+### File archive
+
+- `GET /chat/files?conversationId=3&page=1` requires an admin session and returns
+  paginated client attachments, allowed destinations and archive status.
+- `POST /chat/archive-file` requires an admin session and JSON such as:
+
+  ```json
+  { "conversationId": 3, "attachmentId": 4, "destination": "general" }
+  ```
+
+- Allowed destinations are `general` (**General**) and `cases` (**Cases**).
+  They are not arbitrary filesystem paths. The API looks up attachment
+  ownership through the selected account/conversation; callers cannot supply
+  a download URL.
+- Downloads are restricted to the configured Chatwoot storage origin/path.
+  Every redirect is checked; the public URL is mapped to internal `rails:3000`
+  in Docker. Cross-host/object-storage downloads are deliberately rejected.
+  Configure an approved object-storage policy separately if needed later.
+- The maximum archive size is **40 MiB**, enforced on streamed bytes even
+  without `Content-Length`. Downloaded size must match Chatwoot metadata.
+  Filenames are sanitized, writes use temporary files and an
+  atomic rename, and the original Chatwoot attachment is **retained**.
+- Copies live in the persistent `archive_data` volume at
+  `/app/archive-data/general/...` or `/app/archive-data/cases/...`.
+  A host-run API defaults to `api/archive-data`, ignored by Git.
+- `file_moves` records the contact identifier, attachment, conversation,
+  destination, actual copying admin, timestamps and relative stored path.
+  Its unique attachment/destination constraint and worker lease prevent
+  duplicate work. Pending attempts remain visible rather than disappearing.
+- The API posts a private `[archive:<id>]` audit note. If note delivery fails,
+  a retry finishes the audit without recopying the file, searching for an
+  already-delivered marker before posting. Uncertain delivery may require a
+  30-second wait. Completion requires both the file and audit note.
+
+In the admin inbox, open a conversation and select **File Archiver** in the
+conversation details. Select a destination and **Archive copy**. This name is
+intentional: the plan calls it a move, but the original is preserved.
+
+Inspect or export copies from the repository root:
+
+```sh
+docker compose exec api find /app/archive-data -type f
+# Replace the relative path with the path shown by the archive receipt.
+docker compose cp api:/app/archive-data/general/conversation-3/4-phase0-archive-test.pdf ./archived-test.pdf
+```
+
+The archive volume and database must be backed up together. `docker compose
+down` preserves them; `down -v` deletes them. Antivirus is a later hardening
+step, so archived files must still be treated as untrusted uploads.
+
+Compose enables `SAFE_FETCH_ALLOW_PRIVATE_NETWORK=true` **only for local
+development** so Chatwoot can call the API container. Do not copy this setting
+unchanged into production; use the plan's restricted network/proxy setup.
 
 ## Run in Docker
 

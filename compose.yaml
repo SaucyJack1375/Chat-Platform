@@ -7,9 +7,21 @@ x-chatwoot: &chatwoot
     NODE_ENV: production
     RAILS_ENV: production
     INSTALLATION_ENV: docker
+    SMTP_ADDRESS: mailpit
+    SMTP_PORT: "1025"
+    SMTP_AUTHENTICATION: ""
+    SMTP_ENABLE_STARTTLS_AUTO: "false"
+    SMTP_TLS: "false"
+    SMTP_SSL: "false"
+    SMTP_OPENSSL_VERIFY_MODE: none
+    MAILER_SENDER_EMAIL: "Support <support@chat.local>"
+    # Local-only: Chatwoot must call the API on the private Compose network.
+    SAFE_FETCH_ALLOW_PRIVATE_NETWORK: "true"
   volumes:
     - chatwoot_storage:/app/storage
   depends_on:
+    mailpit:
+      condition: service_healthy
     postgres:
       condition: service_healthy
     redis:
@@ -38,9 +50,16 @@ services:
       PORT: "3001"
       DATABASE_URL: postgresql://chatwoot:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/api_dev
       CHATWOOT_URL: http://rails:3000
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      ARCHIVE_ROOT: /app/archive-data
+    volumes:
+      - archive_data:/app/archive-data
     ports:
       - "127.0.0.1:${API_PORT:-3003}:3001"
     depends_on:
+      mailpit:
+        condition: service_healthy
       api-migrate:
         condition: service_completed_successfully
     healthcheck:
@@ -110,7 +129,20 @@ services:
       retries: 20
     restart: unless-stopped
 
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - mailpit_data:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    restart: unless-stopped
+
 volumes:
+  archive_data:
+  mailpit_data:
   chatwoot_storage:
   postgres_data:
   redis_data:

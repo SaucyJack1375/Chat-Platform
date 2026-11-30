@@ -111,7 +111,18 @@ exports.Prisma.FileMoveScalarFieldEnum = {
   contactIdentifier: 'contactIdentifier',
   destination: 'destination',
   movedByAdminId: 'movedByAdminId',
-  movedAt: 'movedAt'
+  movedAt: 'movedAt',
+  archivePath: 'archivePath',
+  copiedAt: 'copiedAt',
+  noteAttemptedAt: 'noteAttemptedAt',
+  notePostedAt: 'notePostedAt',
+  processingUntil: 'processingUntil'
+};
+
+exports.Prisma.NotificationWindowScalarFieldEnum = {
+  conversationId: 'conversationId',
+  attemptedAt: 'attemptedAt',
+  sentAt: 'sentAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -135,7 +146,8 @@ exports.UserRole = exports.$Enums.UserRole = {
 
 exports.Prisma.ModelName = {
   User: 'User',
-  FileMove: 'FileMove'
+  FileMove: 'FileMove',
+  NotificationWindow: 'NotificationWindow'
 };
 /**
  * Create the Client
@@ -176,7 +188,6 @@ const config = {
     "db"
   ],
   "activeProvider": "postgresql",
-  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {
@@ -185,13 +196,13 @@ const config = {
       }
     }
   },
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Get a free hosted Postgres database in seconds: `npx create-db`\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nenum UserRole {\n  client\n  admin\n}\n\nmodel User {\n  id             Int        @id @default(autoincrement())\n  email          String     @unique\n  passwordHash   String\n  name           String\n  role           UserRole\n  chatEnabled    Boolean    @default(false)\n  chatwootUserId Int?\n  createdAt      DateTime   @default(now())\n  fileMoves      FileMove[]\n\n  @@map(\"users\")\n}\n\nmodel FileMove {\n  id                Int      @id @default(autoincrement())\n  attachmentId      Int\n  conversationId    Int\n  contactIdentifier String\n  destination       String\n  movedByAdminId    Int\n  movedAt           DateTime @default(now())\n  movedByAdmin      User     @relation(fields: [movedByAdminId], references: [id], onDelete: Restrict)\n\n  @@unique([attachmentId, destination])\n  @@map(\"file_moves\")\n}\n",
-  "inlineSchemaHash": "f6e41304529a389112d6df24a64e1b76cdbfd0a37353bd564a67d8a395c3edea",
+  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Get a free hosted Postgres database in seconds: `npx create-db`\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"../generated/prisma\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nenum UserRole {\n  client\n  admin\n}\n\nmodel User {\n  id             Int        @id @default(autoincrement())\n  email          String     @unique\n  passwordHash   String\n  name           String\n  role           UserRole\n  chatEnabled    Boolean    @default(false)\n  chatwootUserId Int?\n  createdAt      DateTime   @default(now())\n  fileMoves      FileMove[]\n\n  @@map(\"users\")\n}\n\nmodel FileMove {\n  id                Int       @id @default(autoincrement())\n  attachmentId      Int\n  conversationId    Int\n  contactIdentifier String\n  destination       String\n  movedByAdminId    Int\n  movedAt           DateTime  @default(now())\n  archivePath       String?\n  copiedAt          DateTime?\n  noteAttemptedAt   DateTime?\n  notePostedAt      DateTime?\n  processingUntil   DateTime?\n  movedByAdmin      User      @relation(fields: [movedByAdminId], references: [id], onDelete: Restrict)\n\n  @@unique([attachmentId, destination])\n  @@map(\"file_moves\")\n}\n\nmodel NotificationWindow {\n  conversationId Int       @id\n  attemptedAt    DateTime\n  sentAt         DateTime?\n\n  @@map(\"notification_windows\")\n}\n",
+  "inlineSchemaHash": "6f95b13173b2c7b081a0c360686c5fea093457136393d50d989d18a5a7e4c14f",
   "copyEngine": true
 }
 config.dirname = '/'
 
-config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"passwordHash\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"UserRole\"},{\"name\":\"chatEnabled\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"chatwootUserId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"fileMoves\",\"kind\":\"object\",\"type\":\"FileMove\",\"relationName\":\"FileMoveToUser\"}],\"dbName\":\"users\"},\"FileMove\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"attachmentId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"conversationId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"contactIdentifier\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"destination\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"movedByAdminId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"movedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"movedByAdmin\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"FileMoveToUser\"}],\"dbName\":\"file_moves\"}},\"enums\":{},\"types\":{}}")
+config.runtimeDataModel = JSON.parse("{\"models\":{\"User\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"email\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"passwordHash\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"name\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"role\",\"kind\":\"enum\",\"type\":\"UserRole\"},{\"name\":\"chatEnabled\",\"kind\":\"scalar\",\"type\":\"Boolean\"},{\"name\":\"chatwootUserId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"createdAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"fileMoves\",\"kind\":\"object\",\"type\":\"FileMove\",\"relationName\":\"FileMoveToUser\"}],\"dbName\":\"users\"},\"FileMove\":{\"fields\":[{\"name\":\"id\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"attachmentId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"conversationId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"contactIdentifier\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"destination\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"movedByAdminId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"movedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"archivePath\",\"kind\":\"scalar\",\"type\":\"String\"},{\"name\":\"copiedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"noteAttemptedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"notePostedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"processingUntil\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"movedByAdmin\",\"kind\":\"object\",\"type\":\"User\",\"relationName\":\"FileMoveToUser\"}],\"dbName\":\"file_moves\"},\"NotificationWindow\":{\"fields\":[{\"name\":\"conversationId\",\"kind\":\"scalar\",\"type\":\"Int\"},{\"name\":\"attemptedAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"},{\"name\":\"sentAt\",\"kind\":\"scalar\",\"type\":\"DateTime\"}],\"dbName\":\"notification_windows\"}},\"enums\":{},\"types\":{}}")
 defineDmmfProperty(exports.Prisma, config.runtimeDataModel)
 config.engineWasm = {
   getRuntime: async () => require('./query_engine_bg.js'),

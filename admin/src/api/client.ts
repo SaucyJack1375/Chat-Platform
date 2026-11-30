@@ -1,5 +1,9 @@
 import { config } from '../config'
 
+export function loginPath() {
+  return window.location.pathname === '/dashboard-app.html' ? '/login?next=archive' : '/login'
+}
+
 export class ApiError extends Error {
   status: number
   constructor(message: string, status: number) {
@@ -30,7 +34,7 @@ export async function apiRequest(path: string, options: RequestInit = {}): Promi
       }
     }
     if (response.status === 401 && window.location.pathname !== '/login') {
-      window.location.replace('/login')
+      window.location.replace(loginPath())
     }
     throw new ApiError(message, response.status)
   }

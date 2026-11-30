@@ -40,8 +40,21 @@ model FileMove {
   destination       String
   movedByAdminId    Int
   movedAt           DateTime @default(now())
+  archivePath       String?
+  copiedAt          DateTime?
+  noteAttemptedAt   DateTime?
+  notePostedAt      DateTime?
+  processingUntil   DateTime?
   movedByAdmin      User     @relation(fields: [movedByAdminId], references: [id], onDelete: Restrict)
 
   @@unique([attachmentId, destination])
   @@map("file_moves")
+}
+
+model NotificationWindow {
+  conversationId Int      @id
+  attemptedAt    DateTime
+  sentAt         DateTime?
+
+  @@map("notification_windows")
 }

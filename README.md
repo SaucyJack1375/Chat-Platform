@@ -1,7 +1,7 @@
 # Local Chatwoot
 
 This is the Phase 0 local stack: Chatwoot Community Edition, its Sidekiq
-worker, PostgreSQL with pgvector, Redis, and the NestJS API. This configuration is
+worker, PostgreSQL with pgvector, Redis, Mailpit, nginx, and the NestJS API. This configuration is
 for local development, not a public or production deployment.
 
 ## First start
@@ -78,6 +78,19 @@ It allows dashboard framing specifically from the local admin origin while
 leaving Website widget paths unchanged. It does **not** implement production
 HTTPS or the office-IP restrictions yet.
 
+## Local mail, webhook and archive
+
+Phase 0 Step 6 is available. Mailpit's captured-email UI is at
+**http://localhost:8025**. Follow the [API setup and verification instructions](api/README.md#phase-0-step-6-local-mail-webhooks-and-archiving)
+on **each machine**: save that installation's owner Application API token,
+run the local integration script, and recreate the API. The script registers
+the signed webhook and File Archiver Dashboard App.
+
+The archive panel appears inside a Chatwoot conversation. **General** and
+**Cases** store audited copies in a persistent Docker volume; originals remain
+in Chatwoot. Emails are generic, content-free notifications throttled once
+per conversation per 15 minutes.
+
 ## Notes
 
 - PostgreSQL is available to programs on the host at `localhost:5433`, not
@@ -90,8 +103,7 @@ HTTPS or the office-IP restrictions yet.
 - Database, Redis, and uploaded files persist in Docker named volumes.
   `docker compose down` stops the stack without deleting them. Do not add
   `-v` unless you intend to delete local data.
-- Email is not configured in this step. The plan adds Mailpit in Step 6;
-  do not rely on email delivery until then.
+- All development emails are caught by Mailpit, not sent to real mailboxes.
 - If startup fails, inspect `docker compose logs rails sidekiq postgres redis`.
   Give Docker Desktop at least 4 GB of memory. Check that ports 3000 and 5433
   are free.

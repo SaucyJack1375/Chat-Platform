@@ -44,7 +44,7 @@ describe('PlatformService', () => {
         method: 'POST',
         redirect: 'error',
         headers: {
-          api_access_token: token,
+          Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
       }),

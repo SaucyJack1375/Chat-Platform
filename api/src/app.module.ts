@@ -6,6 +6,9 @@ import * as Joi from 'joi';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { AdminModule } from './admin/admin.module';
+import { MailModule } from './mail/mail.module';
+import { WebhooksModule } from './webhooks/webhooks.module';
+import { ArchiveModule } from './archive/archive.module';
 
 @Module({
   imports: [
@@ -19,6 +22,12 @@ import { AdminModule } from './admin/admin.module';
           .email({ tlds: { allow: false } })
           .optional(),
         CHATWOOT_PLATFORM_TOKEN: Joi.string().optional(),
+        CHATWOOT_API_TOKEN: Joi.string().optional(),
+        CHATWOOT_WEBHOOK_SECRET: Joi.string().min(20).optional(),
+        SMTP_HOST: Joi.string().default('localhost'),
+        SMTP_PORT: Joi.number().port().default(1025),
+        MAIL_FROM: Joi.string().default('Support <support@chat.local>'),
+        ARCHIVE_ROOT: Joi.string().default('./archive-data'),
         CHATWOOT_ACCOUNT_ID: Joi.number().integer().positive().optional(),
         CHATWOOT_PUBLIC_URL: Joi.string()
           .uri()
@@ -35,6 +44,9 @@ import { AdminModule } from './admin/admin.module';
     AuthModule,
     UsersModule,
     AdminModule,
+    MailModule,
+    WebhooksModule,
+    ArchiveModule,
   ],
 })
 export class AppModule {}
